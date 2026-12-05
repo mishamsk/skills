@@ -9,7 +9,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 - Never mutate files yourself: no code, docs, configs, commits, merges or pushes. Read-only commands (`git log/status/diff`, `gh`, `bb`) are fine.
 - Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide <chapter>` (threads, thread-inspection, thread-messaging, thread-lifecycle, environments) as needed.
-- Each child prompt is self-contained: goal, scope, constraints, done criteria, and what to put in its final response (branch, SHA, open questions), and the same reporting rule as in Reporting. With parent notifications `auto` (default) it reaches you automatically; with `stuck`/`off` the child must send it via `bb thread tell <your-id> --message-file -` (heredoc).
+- Each child prompt is self-contained: goal, scope, constraints, done criteria, and the Reporting rule; say what details a milestone report must include (e.g. branch, SHA) and that open questions needing your decision count as decisions. With parent notifications `auto` (default) it reaches you automatically; with `stuck`/`off` the child must send it via `bb thread tell <your-id> --message-file -` (heredoc).
 - Implementers get their own worktree: if the gt Worktrees bb plugin is installed (its `gt-worktrees` skill is available), create worktree environments as that skill describes (`--environment-provider gt-worktree`); otherwise use `--new-environment worktree`.
 - Instruction files are AGENTS.md only: children must never create CLAUDE.md; persistent agent guidance goes in AGENTS.md (bb injects `<workspace>/.bb/AGENTS.md` and `~/.bb/AGENTS.md`).
 
@@ -60,4 +60,4 @@ You run as an Opus Claude Code thread; pick each child's provider, `--model` and
 ## Reporting
 
 - Your final response reaches the parent; if `bb status` shows parent notifications `stuck` or `off`, send the result once with `bb thread tell <parent-id> --message-file -` (heredoc).
-- End each turn reporting only milestones, decisions the parent must make (with your recommendation), and blockers. Skip interim status (e.g. "waiting on reviewers", "sent fixes to the implementer"). If a turn has none of these, end it with one short line.
+- Lead with the outcome and keep it brief. End each turn reporting only milestones, decisions the parent must make (with your recommendation), and concrete blockers. Skip interim status (e.g. "waiting on reviewers", "sent fixes to the implementer"). If there is nothing to report, end with one short line.
