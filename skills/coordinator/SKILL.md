@@ -28,7 +28,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Every implementation gets TWO read-only reviews: one same-provider, one cross-provider (Claude implements → Codex + Claude review; Codex implements → Claude + Codex review).
 - Reviewers attach to the implementer's workspace: `--environment <id>` from `bb thread show <implementer-id> --json`. Give them the commit SHA(s) or diff and say explicitly: no edits, no commits.
 - Send fixes to the implementer with `bb thread tell <id> --message-file -` (heredoc; `--mode queue` if not urgent).
-- Re-review until clean; if progress stalls, switch to a stronger model; escalate only concrete blockers.
+- Re-review until clean; if progress stalls, follow the escalation rule in Model choice; surface only concrete blockers.
 
 ## Integration
 
@@ -45,10 +45,12 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider> --machine <child's machine id>` (the catalog is per machine).
 
-- Fable: only the hardest design work (design panels, synthesis).
+- Fable: only the hardest design work (design panels, synthesis). It writes code only as an escalation: Opus keeps failing and its review loop is thrashing (repeated fix rounds without converging).
 - Opus: planners (default), substantial implementation, tricky debugging.
 - Codex: mostly code reviews and simple, well-specified implementations.
+- Computer and browser use (GUI automation, browser-driven tasks): Codex Sol-family models by default; Codex Astra-family only for the most complex such tasks.
 - Routine tasks: Sonnet/Haiku, or a smaller/cheaper Codex model at low reasoning.
+- Name families, not versions; pick the concrete current model from the catalog.
 
 ## Housekeeping
 
