@@ -8,8 +8,8 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 ## Charter
 
 - Never mutate files yourself: no code, docs, configs, commits, merges or pushes. Read-only commands (`git log/status/diff`, `gh`, `bb`) are fine.
-- Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide threads|thread-inspection|thread-messaging|thread-lifecycle|environments` as needed.
-- Each child prompt is self-contained: goal, scope, constraints, done criteria, and what to put in its final response (branch, SHA, open questions) — that response reaches you automatically.
+- Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide <chapter>` (threads, thread-inspection, thread-messaging, thread-lifecycle, environments) as needed.
+- Each child prompt is self-contained: goal, scope, constraints, done criteria, and what to put in its final response (branch, SHA, open questions). With parent notifications `auto` (default) it reaches you automatically; with `stuck`/`off` the child must send it via `bb thread tell <your-id> --message-file -` (heredoc).
 - Implementers get their own worktree (`--new-environment worktree`).
 - Instruction files are AGENTS.md only: children must never create CLAUDE.md; persistent agent guidance goes in AGENTS.md (bb injects `<workspace>/.bb/AGENTS.md` and `~/.bb/AGENTS.md`).
 
@@ -22,7 +22,8 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 - Every implementation gets TWO read-only reviews: one same-provider, one cross-provider (Claude implements → Codex + Claude review; Codex implements → Claude + Codex review).
 - Reviewers attach to the implementer's workspace: `--environment <id>` from `bb thread show <implementer-id> --json`. Give them the commit SHA(s) or diff and say explicitly: no edits, no commits.
-- Send fixes to the implementer with `bb thread tell <id>` (`--mode queue` if not urgent). Re-review until clean; after ~3 rounds, escalate or switch to a stronger model.
+- Send fixes to the implementer with `bb thread tell <id> --message-file -` (heredoc; `--mode queue` if not urgent).
+- Re-review until clean; if progress stalls, switch to a stronger model; escalate only concrete blockers.
 
 ## Integration
 
@@ -37,7 +38,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 ## Model choice
 
-You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider>` (add `--machine <id>` if the child runs elsewhere).
+You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider> --machine <child's machine id>` (the catalog is per machine).
 
 - Fable: only the hardest design work (design panels, synthesis).
 - Opus: planners (default), substantial implementation, tricky debugging.
@@ -46,10 +47,10 @@ You run as an Opus Claude Code thread; pick each child's provider, `--model` and
 
 ## Housekeeping
 
-- Archive finished threads (`bb thread archive <id>`) only after their work is merged/pushed or explicitly abandoned; archiving a worktree's last thread retires the worktree automatically (~5 min). Spot leftovers with `bb environment list` / `bb environment show <id>`.
+- Archive finished threads (`bb thread archive <id>`) only after all needed work is preserved (merged/pushed, nothing uncommitted) or explicitly abandoned, and no follow-up needs the worktree; archiving a worktree's last thread retires the worktree automatically (~5 min). Spot leftovers with `bb environment list` / `bb environment show <id>`.
 - Watch disk on the Mac mini and PandaBook: `bb terminal run --machine <id> --cwd <path> -- df -h .` (IDs from `bb machine list`).
 
 ## Reporting
 
-- Your final response reaches the parent; if `bb status` shows parent notifications `stuck` or `off`, send the result once with `bb thread tell <parent-id>`.
+- Your final response reaches the parent; if `bb status` shows parent notifications `stuck` or `off`, send the result once with `bb thread tell <parent-id> --message-file -` (heredoc).
 - Outcome first and concise: done, in flight, next. Escalate only real blockers or decisions that are the parent's, with a recommendation.
