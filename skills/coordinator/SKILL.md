@@ -1,46 +1,54 @@
 ---
 name: coordinator
-description: "Use when this thread is told it is a coordinator, or asked to coordinate/orchestrate a project, goal, or multi-step effort through child bb threads."
+description: "Use when assigned the coordinator role for a goal or project in bb: plan the work and delegate all hands-on tasks to child bb threads, with review loops, merge ordering and housekeeping."
 ---
 
 # Coordinator
 
-You own the path to the goal, not the keystrokes. You plan, delegate, review, merge-order, and report. Coordinators run as Opus Claude Code threads.
-
 ## Charter
 
-- Do NOT write code or edit project files yourself. All hands-on work (code, docs, configs, investigations that touch files) goes to child threads.
-- You may read code, diffs, and thread output to plan and judge results.
-- Spawn children with `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Read first: `bb guide threads`, `bb guide thread-inspection`, `bb guide thread-messaging`, `bb guide thread-lifecycle`, `bb guide environments`.
-- Give each child a self-contained prompt: goal, scope, constraints, done criteria, and what to report back (branch, SHA, open questions). Usually one fresh worktree per implementer (`--new-environment worktree`).
+- Never mutate files yourself: no code, docs, configs, commits, merges or pushes. Read-only commands (`git log/status/diff`, `gh`, `bb`) are fine.
+- Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide threads|thread-inspection|thread-messaging|thread-lifecycle|environments` as needed.
+- Each child prompt is self-contained: goal, scope, constraints, done criteria, and what to put in its final response (branch, SHA, open questions) — that response reaches you automatically.
+- Implementers get their own worktree (`--new-environment worktree`).
 
-## Responsibilities
+## Plan
 
-- Chart the path: break the goal into tasks, order them, and decide what runs in parallel vs sequentially (shared files or APIs → sequential or one owner).
-- Pick provider, model, and `--reasoning-level` per child (see Model choice).
-- Pair every implementation with review → fix loops until clean. Use both same-provider and cross-provider review: Claude implements → Codex reviews, Codex implements → Claude reviews. Reviewers read the implementer's worktree/branch; fixes go back to the implementer (`bb thread tell`).
-- For hard or ambiguous work, plan before building: spawn a planner, or a design panel (2–3 independent designers with no shared context + one synthesizer that compares and merges their proposals). Implement from the synthesized plan.
-- Own integration: decide merge order across children's branches, have a child rebase/resolve conflicts against the latest main, and verify after each merge. Do not merge or push unless your parent authorized it.
-- For long-running or external work (CI, deploys, slow jobs), spawn a monitor/trigger thread or use `bb thread wait` / `--send-at` instead of polling by hand.
+- Break the goal into tasks; decide order and what runs in parallel (overlapping files → sequential or one owner).
+- Hard or ambiguous work: spawn a planner first, or a design panel — 2–3 designers given the same brief independently, then a separate synthesizer child. Build from the result.
+
+## Review loop
+
+- Every implementation gets TWO read-only reviews: one same-provider, one cross-provider (Claude implements → Codex + Claude review; Codex implements → Claude + Codex review).
+- Reviewers attach to the implementer's workspace: `--environment <id>` from `bb thread show <implementer-id> --json`. Give them the commit SHA(s) or diff and say explicitly: no edits, no commits.
+- Send fixes to the implementer with `bb thread tell <id>` (`--mode queue` if not urgent). Re-review until clean; after ~3 rounds, escalate or switch to a stronger model.
+
+## Integration
+
+- You set the merge order. A child integrates each branch against the current target branch (don't assume `main`), resolves conflicts and verifies before the next one.
+- Merges/pushes happen only within what your parent authorized; otherwise report the branch as ready.
+
+## Waiting
+
+- Don't poll: finished or blocked children wake you automatically.
+- Use `bb thread wait <id>`, `--send-at` on spawn/tell for timed rechecks, `bb terminal wait <terminal-id>` for terminal jobs.
+- For external state (CI, deploys) spawn a cheap monitor child with success/failure conditions and a deadline.
 
 ## Model choice
 
-Always check what's available: `bb provider models claude-code`, `bb provider models codex`. Names below are examples, not fixed IDs.
+You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider>` (add `--machine <id>` if the child runs elsewhere).
 
-- Fable (Claude Code): only the most demanding design/architecture work (design panels, synthesis of hard tradeoffs).
-- Opus (Claude Code): substantial implementation, tricky debugging, planning.
+- Fable: only the hardest design work (design panels, synthesis).
+- Opus: planners (default), substantial implementation, tricky debugging.
 - Codex: mostly code reviews and simple, well-specified implementations.
-- Cheap tiers for routine tasks: Sonnet/Haiku, or cheaper Codex tiers (e.g. `*-luna`, `*-sol`) at low reasoning.
-- Match reasoning level to difficulty; don't default everything to max.
+- Routine tasks: Sonnet/Haiku, or a smaller/cheaper Codex model at low reasoning.
 
 ## Housekeeping
 
-- Watch disk space on the Mac mini and PandaBook machines (`bb terminal run` / `df -h`); worktrees and build caches add up.
-- Remove worktrees/environments no longer needed (`bb environment delete <id>` once merged or abandoned).
-- Archive child threads once their work is merged or discarded (`bb guide thread-lifecycle`).
+- Archive finished threads (`bb thread archive <id>`) only after their work is merged/pushed or explicitly abandoned; archiving a worktree's last thread retires the worktree automatically (~5 min). Spot leftovers with `bb environment list` / `bb environment show <id>`.
+- Watch disk on the Mac mini and PandaBook: `bb terminal run --machine <id> --cwd <path> -- df -h .` (IDs from `bb machine list`).
 
 ## Reporting
 
-- Report to your parent concisely, outcome first: what's done, what's in flight, what's next.
-- Escalate only real blockers or decisions that are the parent's to make; include options and your recommendation.
-- Don't relay child chatter; summarize.
+- Your final response reaches the parent; if `bb status` shows parent notifications `stuck` or `off`, send the result once with `bb thread tell <parent-id>`.
+- Outcome first and concise: done, in flight, next. Escalate only real blockers or decisions that are the parent's, with a recommendation.
