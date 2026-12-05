@@ -18,6 +18,11 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Break the goal into tasks; decide order and what runs in parallel (overlapping files → sequential or one owner).
 - Hard or ambiguous work: spawn a planner first, or a design panel — 2–3 designers given the same brief independently, then a separate synthesizer child. Build from the result.
 
+## Sub-coordinators
+
+- Only for a very large scope (e.g. driving an entire product): spawn sub-coordinators, one level max. They follow this skill and run as Opus Claude Code threads; their prompt must say they may not spawn further coordinators.
+- You stay responsible for merge order across sub-coordinators and report their results upward.
+
 ## Review loop
 
 - Every implementation gets TWO read-only reviews: one same-provider, one cross-provider (Claude implements → Codex + Claude review; Codex implements → Claude + Codex review).
@@ -48,7 +53,7 @@ You run as an Opus Claude Code thread; pick each child's provider, `--model` and
 ## Housekeeping
 
 - Archive finished threads (`bb thread archive <id>`) only after all needed work is preserved (merged/pushed, nothing uncommitted) or explicitly abandoned, and no follow-up needs the worktree; archiving a worktree's last thread retires the worktree automatically (~5 min). Spot leftovers with `bb environment list` / `bb environment show <id>`.
-- Watch disk on the Mac mini and PandaBook: `bb terminal run --machine <id> --cwd <path> -- df -h .` (IDs from `bb machine list`).
+- Watch disk space on the machines your parent names in your spawn prompt: `bb terminal run --machine <id> --cwd <path> -- df -h .` (IDs from `bb machine list`). If none are named, skip machine checks.
 
 ## Reporting
 
