@@ -20,8 +20,8 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 ## Sub-coordinators
 
-- Only for a very large scope (e.g. driving an entire product): spawn sub-coordinators, one level max. They follow this skill and run as Opus Claude Code threads; their prompt must say they may not spawn further coordinators.
-- You stay responsible for merge order across sub-coordinators and report their results upward.
+- Only for a very large scope (e.g. an entire product): spawn sub-coordinators (one level max), each with a disjoint slice of the scope. They follow this skill, run as Opus Claude Code threads, and their prompt must say they may not spawn further coordinators.
+- You set merge order across sub-coordinators' branches; they integrate only when you say so. Report their results upward.
 
 ## Review loop
 
@@ -53,7 +53,7 @@ You run as an Opus Claude Code thread; pick each child's provider, `--model` and
 ## Housekeeping
 
 - Archive finished threads (`bb thread archive <id>`) only after all needed work is preserved (merged/pushed, nothing uncommitted) or explicitly abandoned, and no follow-up needs the worktree; archiving a worktree's last thread retires the worktree automatically (~5 min). Spot leftovers with `bb environment list` / `bb environment show <id>`.
-- Watch disk space on the machines your parent names in your spawn prompt: `bb terminal run --machine <id> --cwd <path> -- df -h .` (IDs from `bb machine list`). If none are named, skip machine checks.
+- Watch disk only on machines your parent names in your spawn prompt (skip otherwise): `bb terminal run --machine <id> --cwd <path> -- df -h .`
 
 ## Reporting
 
