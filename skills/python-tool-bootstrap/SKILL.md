@@ -1,6 +1,6 @@
 ---
 name: python-tool-bootstrap
-description: "Use when starting or bootstrapping a new Python CLI, tool, or package: uv-generated project on Python 3.14 with rich-click, strict ruff + ty, and end-to-end pytest."
+description: "Use when bootstrapping a new installable Python CLI or tool: uv-generated project on Python 3.14 with rich-click, strict ruff + ty, and end-to-end pytest."
 ---
 
 # Python Tool Bootstrap
@@ -14,26 +14,27 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
 - Let `uv init` generate the layout, `[build-system]`, and entry point. Never hand-write `pyproject.toml` or copy a `uv_build` version range.
 - Target Python 3.14 (`requires-python = ">=3.14"`, `.python-version` = `3.14`). No upper bound.
 - Never pin versions from this skill: resolve the latest at bootstrap time with `uv add`; `uv.lock` records exact versions. Commit `uv.lock`.
-- Type every parameter and return value in source, tests, and scripts. No `Any` unless unavoidable, no untyped code, no `from __future__ import annotations`.
-- Keep suppressions (`# noqa`, `# ty: ignore`) rare, rule-specific, and justified in a comment.
-- For a single-file utility use the `uv` skill's inline-script workflow instead. For an existing project, inspect what exists and add only the missing conventions.
+- Type every parameter and return value in source, tests, and scripts. No `Any`, no untyped code, no `from __future__ import annotations`.
+- Keep suppressions rare, rule-specific, and justified, e.g. `# noqa: TID251 -- <why>` for an unavoidable `Any` import.
+- Scope: single-file utilities use the `uv` skill's inline-script workflow; libraries use its `uv init --lib` workflow. For an existing project, inspect what exists and add only the missing conventions.
 
 ## Steps
 
-1. Ensure a current uv and the latest 3.14 patch: via mise when the machine or repo uses it (see `mise` skill), otherwise `uv python install 3.14`.
-2. Initialize (substitute the real name; use `.` to initialize the current directory):
+1. Initialize (substitute the real name; to initialize the current directory use `.` and skip the `cd`):
 
    ```bash
    uv init --app --package --build-backend uv --python 3.14 \
        --no-workspace --author-from none example-tool
    cd example-tool
-   uv add rich-click
-   uv add --dev ruff ty pytest
    ```
 
-   Drop `--no-workspace` only when the project should join an enclosing uv workspace.
-3. Append the quality config below to `pyproject.toml` unchanged.
-4. Wire the CLI: put a `rich_click` command in `src/<package>/cli.py` and point the generated `[project.scripts]` entry at `<package>.cli:main`. Keep `__init__.py` minimal. Keep parsing and output at the command boundary; move real logic into separate modules once it has substance.
+   A standalone project must live outside any enclosing uv workspace (or in its `exclude`); `--no-workspace` only affects init. For an intentional workspace member omit `--no-workspace` and follow the root's conventions.
+2. Select the latest 3.14 patch. An exported `UV_PYTHON` silently overrides `.python-version`, so:
+   - With mise (see `mise` skill): `mise use python@3.14`, then run every `uv` command as `mise x -- uv ...` (agent shells keep the stale mise environment).
+   - Without mise: `uv python install --upgrade 3.14`.
+3. Add dependencies: `uv add rich-click`, then `uv add --dev ruff ty pytest`.
+4. Append the quality config below to `pyproject.toml`. For an existing project, merge missing settings into existing tables and keep its interpreter config. `[tool.pytest]` needs pytest ≥ 9.
+5. Wire the CLI: `uv init` writes `<name> = "<package>:main"` and a `main()` in `__init__.py`. Change the entry to `"<package>.cli:main"`, delete the generated `main`, and put a `rich_click` command in `src/<package>/cli.py`. Keep parsing and output at the command boundary; move real logic into separate modules once it has substance.
 
    ```python
    import rich_click as click
@@ -46,10 +47,12 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
        click.echo(f"Hello, {name}!")
    ```
 
-5. Add end-to-end happy-path tests in `tests/`: run the installed console command with `subprocess.run([...], capture_output=True, text=True, check=True)` and assert on stdout or the produced side effect. One test per user-facing command or major flow; add regression cases only for concrete bugs.
-6. Verify, all must pass:
+6. Add end-to-end happy-path tests in `tests/`: run the installed console command with `subprocess.run([...], capture_output=True, text=True, check=True)` and assert on stdout or the produced side effect. Run them only via `uv run pytest` (the console script is on PATH only inside the venv). One test per user-facing command or major flow; add regression cases only for concrete bugs.
+7. Format and autofix: `uv run ruff format .` and `uv run ruff check --fix .`.
+8. Verify, all must pass:
 
    ```bash
+   uv run python -V   # must print 3.14.x
    uv sync --locked
    uv run ruff format --check .
    uv run ruff check .
@@ -58,8 +61,9 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
    uv build
    ```
 
-7. Smoke manually: `uv run example-tool --help`, then one realistic happy-path invocation; check the output reads right.
-8. Document the usage command and the check commands in `README.md` (replace the generated placeholder description too).
+9. Smoke manually: `uv run example-tool --help`, then one realistic happy-path invocation; check the output reads right.
+10. Document the usage and check commands in `README.md` (replace the generated placeholder description too).
+11. Make the initial commit (`uv init` created the git repo unless already inside one).
 
 ## Quality config
 
@@ -69,6 +73,8 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "RUF", "ANN", "TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "__future__.annotations".msg = "Python 3.14 defers annotations natively."
+"typing.Any".msg = "Use a concrete type."
+"typing_extensions.Any".msg = "Use a concrete type."
 
 [tool.ty.rules]
 all = "error"
@@ -78,8 +84,8 @@ testpaths = ["tests"]
 strict = true
 ```
 
-Ruff infers the target version from `requires-python`. If a newly resolved ruff or ty version reports new diagnostics, fix the code rather than loosening the config.
+`ANN` enforces annotations; ty checks their correctness — keep both. Ruff infers the target version from `requires-python`. If a newly resolved ruff or ty reports new diagnostics, fix the code rather than loosening the config.
 
 ## Upgrading later
 
-Upgrade tools deliberately (`uv lock --upgrade-package ruff --upgrade-package ty`), then rerun step 6.
+Upgrade tools deliberately (`uv lock --upgrade-package ruff --upgrade-package ty`), then rerun step 8.
