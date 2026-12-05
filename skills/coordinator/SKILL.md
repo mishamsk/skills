@@ -10,7 +10,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Never mutate files yourself: no code, docs, configs, commits, merges or pushes. Read-only commands (`git log/status/diff`, `gh`, `bb`) are fine.
 - Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide <chapter>` (threads, thread-inspection, thread-messaging, thread-lifecycle, environments) as needed.
 - Each child prompt is self-contained: goal, scope, constraints, done criteria, and what to put in its final response (branch, SHA, open questions). With parent notifications `auto` (default) it reaches you automatically; with `stuck`/`off` the child must send it via `bb thread tell <your-id> --message-file -` (heredoc).
-- Implementers get their own worktree (`--new-environment worktree`).
+- Implementers get their own worktree via the worktree environment provider your local bb instructions (AGENTS.md) prescribe; otherwise `--new-environment worktree`.
 - Instruction files are AGENTS.md only: children must never create CLAUDE.md; persistent agent guidance goes in AGENTS.md (bb injects `<workspace>/.bb/AGENTS.md` and `~/.bb/AGENTS.md`).
 
 ## Plan
@@ -54,7 +54,7 @@ You run as an Opus Claude Code thread; pick each child's provider, `--model` and
 
 ## Housekeeping
 
-- Archive finished threads (`bb thread archive <id>`) only after all needed work is preserved (merged/pushed, nothing uncommitted) or explicitly abandoned, and no follow-up needs the worktree; archiving a worktree's last thread retires the worktree automatically (~5 min). Spot leftovers with `bb environment list` / `bb environment show <id>`.
+- Archive finished threads (`bb thread archive <id>`) only after all needed work is preserved (merged/pushed, nothing uncommitted) or explicitly abandoned, and no follow-up needs the worktree; archiving a worktree's last thread lets its environment provider retire it. Spot leftovers with `bb environment list` / `bb environment show <id>`.
 - Watch disk only on machines your parent names in your spawn prompt (skip otherwise): `bb terminal run --machine <id> --cwd <path> -- df -h .`
 
 ## Reporting
