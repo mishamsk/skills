@@ -42,7 +42,7 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
 
    A standalone project must live outside any enclosing uv workspace (or in its `exclude`); `--no-workspace` only affects init. For an intentional workspace member omit `--no-workspace` and follow the root's conventions.
 2. Select the latest 3.14 patch. An exported `UV_PYTHON` silently overrides `.python-version`, so:
-   - With mise (see `mise` skill): `mise use --path mise.toml python@3.14` (`--path` keeps it from rewriting a parent `mise.toml`; it resolves the newest 3.14 patch). Commit `mise.toml` with the project. Agent shells keep the stale mise environment, so prefix EVERY later `uv` command in this skill, including verification and smoke steps, as `mise x -- uv ...`.
+   - With mise (see `mise` skill): `mise use --path mise.toml python@3.14` (`--path` keeps it from rewriting a parent `mise.toml`; it resolves the newest 3.14 patch). Then pin uv's interpreter in `mise.toml` so an exported `UV_PYTHON` cannot override it: add `[env]` with `UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }`. Commit `mise.toml` with the project. Agent shells keep the stale mise environment, so prefix EVERY later `uv` command in this skill, including verification and smoke steps, as `mise x -- uv ...`.
    - Without mise: `uv python install --upgrade 3.14`, then `export UV_PYTHON=3.14` for the bootstrap shell.
 3. Add dependencies: `uv add rich-click`, then `uv add --dev ruff ty pytest`.
 4. Append the quality config below to `pyproject.toml`. For an existing project, merge missing settings into existing tables and keep its interpreter config. `[tool.pytest]` needs pytest ≥ 9.
