@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Tool Bootstrap"
+  short_description: "Start a typed, linted, tested Python CLI with uv"
