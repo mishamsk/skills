@@ -15,7 +15,7 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
 - Target Python 3.14 (`requires-python = ">=3.14"`, `.python-version` = `3.14`). No upper bound.
 - Never pin versions from this skill: resolve the latest at bootstrap time with `uv add`; `uv.lock` records exact versions. Commit `uv.lock`.
 - Tool ownership: `mise.toml` manages the Python interpreter and non-Python external tools only. In `pyproject.toml`, runtime dependencies go in `[project].dependencies` and Python dev tools (ruff, ty, pytest, ...) in the uv `dev` dependency group — never in mise.
-- If the task suggests the project will grow big enough to warrant pre-commit checks, set up `prek` (installed through `mise.toml`) from the start, with hooks running the step-8 checks via `mise x -- uv run --locked`.
+- If the task suggests the project will grow big enough to warrant pre-commit checks, install `prek` through `mise.toml` from the start and configure hooks for `ruff format --check .`, `ruff check .`, and `ty check` via `mise x -- uv run --locked`.
 - Type every parameter and return value in source, tests, and scripts. Use `Any` only when unavoidable, with a justified rule-specific suppression. No untyped code, no `from __future__ import annotations`.
 - Keep suppressions rare, rule-specific, and justified, e.g. `# noqa: TID251 -- <why>` for an unavoidable `Any` import.
 - Scope: single-file utilities use the `uv` skill's inline-script workflow; libraries use its `uv init --lib` workflow. For an existing project, inspect what exists and add only the missing conventions.
