@@ -11,6 +11,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide threads|thread-inspection|thread-messaging|thread-lifecycle|environments` as needed.
 - Each child prompt is self-contained: goal, scope, constraints, done criteria, and what to put in its final response (branch, SHA, open questions) — that response reaches you automatically.
 - Implementers get their own worktree (`--new-environment worktree`).
+- Instruction files are AGENTS.md only: children must never create CLAUDE.md; persistent agent guidance goes in AGENTS.md (bb injects `<workspace>/.bb/AGENTS.md` and `~/.bb/AGENTS.md`).
 
 ## Plan
 
