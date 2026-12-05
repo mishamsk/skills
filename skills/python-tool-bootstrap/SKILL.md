@@ -14,7 +14,7 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
 - Let `uv init` generate the layout, `[build-system]`, and entry point. Never hand-write `pyproject.toml` or copy a `uv_build` version range.
 - Target Python 3.14 (`requires-python = ">=3.14"`, `.python-version` = `3.14`). No upper bound.
 - Never pin versions from this skill: resolve the latest at bootstrap time with `uv add`; `uv.lock` records exact versions. Commit `uv.lock`.
-- Type every parameter and return value in source, tests, and scripts. No `Any`, no untyped code, no `from __future__ import annotations`.
+- Type every parameter and return value in source, tests, and scripts. Use `Any` only when unavoidable, with a justified rule-specific suppression. No untyped code, no `from __future__ import annotations`.
 - Keep suppressions rare, rule-specific, and justified, e.g. `# noqa: TID251 -- <why>` for an unavoidable `Any` import.
 - Scope: single-file utilities use the `uv` skill's inline-script workflow; libraries use its `uv init --lib` workflow. For an existing project, inspect what exists and add only the missing conventions.
 
@@ -30,11 +30,11 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
 
    A standalone project must live outside any enclosing uv workspace (or in its `exclude`); `--no-workspace` only affects init. For an intentional workspace member omit `--no-workspace` and follow the root's conventions.
 2. Select the latest 3.14 patch. An exported `UV_PYTHON` silently overrides `.python-version`, so:
-   - With mise (see `mise` skill): `mise use python@3.14`, then run every `uv` command as `mise x -- uv ...` (agent shells keep the stale mise environment).
-   - Without mise: `uv python install --upgrade 3.14`.
+   - With mise (see `mise` skill): `mise use --path mise.toml python@3.14` (`--path` keeps it from rewriting a parent `mise.toml`; it resolves the newest 3.14 patch). Commit `mise.toml` with the project. Agent shells keep the stale mise environment, so prefix EVERY later `uv` command in this skill, including verification and smoke steps, as `mise x -- uv ...`.
+   - Without mise: `uv python install --upgrade 3.14`, then `export UV_PYTHON=3.14` for the bootstrap shell.
 3. Add dependencies: `uv add rich-click`, then `uv add --dev ruff ty pytest`.
 4. Append the quality config below to `pyproject.toml`. For an existing project, merge missing settings into existing tables and keep its interpreter config. `[tool.pytest]` needs pytest ≥ 9.
-5. Wire the CLI: `uv init` writes `<name> = "<package>:main"` and a `main()` in `__init__.py`. Change the entry to `"<package>.cli:main"`, delete the generated `main`, and put a `rich_click` command in `src/<package>/cli.py`. Keep parsing and output at the command boundary; move real logic into separate modules once it has substance.
+5. Wire the CLI: `uv init` writes `<name> = "<package>:main"` and a `main()` in `__init__.py`. Change the entry to `"<package>.cli:main"`, delete the generated `main` (leaving `__init__.py` empty or a one-line docstring), and put a `rich_click` command in `src/<package>/cli.py`. Keep parsing and output at the command boundary; move real logic into separate modules once it has substance.
 
    ```python
    import rich_click as click
@@ -48,12 +48,12 @@ A new installable Python CLI that is fully typed, lint-clean, and covered by end
    ```
 
 6. Add end-to-end happy-path tests in `tests/`: run the installed console command with `subprocess.run([...], capture_output=True, text=True, check=True)` and assert on stdout or the produced side effect. Run them only via `uv run pytest` (the console script is on PATH only inside the venv). One test per user-facing command or major flow; add regression cases only for concrete bugs.
-7. Format and autofix: `uv run ruff format .` and `uv run ruff check --fix .`.
+7. Autofix, then format: `uv run ruff check --fix .` and `uv run ruff format .`.
 8. Verify, all must pass:
 
    ```bash
-   uv run python -V   # must print 3.14.x
    uv sync --locked
+   uv run --locked python -V   # must print 3.14.x
    uv run ruff format --check .
    uv run ruff check .
    uv run ty check
