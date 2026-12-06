@@ -16,7 +16,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 ## Plan
 
 - Break the goal into tasks; decide order and what runs in parallel (overlapping files → sequential or one owner).
-- Hard or ambiguous work: spawn a planner first, or a design panel — 2–3 designers given the same brief independently, then a separate synthesizer child. Build from the result.
+- Hard or ambiguous work: spawn a planner first, or a design panel — 2–3 designers given the same brief independently, then a separate synthesizer child. Big or important designs: Fable designers and synthesizer, critiqued by Fable plus a Codex cross-model critique. Build from the result.
 
 ## Sub-coordinators
 
@@ -28,7 +28,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Every implementation gets TWO read-only reviews: one same-provider, one cross-provider (Claude implements → Codex + Claude review; Codex implements → Claude + Codex review).
 - Reviewers attach to the implementer's workspace: `--environment <id>` from `bb thread show <implementer-id> --json`. Give them the commit SHA(s) or diff and say explicitly: no edits, no commits.
 - Send fixes to the implementer with `bb thread tell <id> --message-file -` (heredoc; `--mode queue` if not urgent).
-- Re-review until clean; if progress stalls, move the task to a stronger model (Codex/Sonnet/Haiku → Opus; Opus → Fable per Model choice); surface only concrete blockers.
+- Re-review until clean; if progress stalls, move the task to a stronger model (Codex/Sonnet/Haiku → Opus; if Opus stalls too, revisit the design or escalate as a blocker); surface only concrete blockers.
 
 ## Integration
 
@@ -45,8 +45,8 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider> --machine <child's machine id>` (the catalog is per machine).
 
-- Fable: the hardest design work (design panels, synthesis). It writes code only as an escalation, when an Opus implementer's review loop thrashes (repeated fix rounds without converging).
-- Opus: planners (default), substantial implementation, tricky debugging.
+- Fable: first choice for big, important designs (designers, synthesis) and for critiquing them, with a Codex cross-model critique alongside. Small or simple designs don't need it.
+- Opus: planners (default), small or simple designs, substantial implementation, tricky debugging.
 - Codex: mostly code reviews and simple, well-specified implementations.
 - Computer and browser use (GUI automation, browser-driven tasks): Codex Sol-family models by default; Codex Astra-family only for the most complex such tasks.
 - Routine tasks: Sonnet/Haiku, or a smaller/cheaper Codex model at low reasoning.
