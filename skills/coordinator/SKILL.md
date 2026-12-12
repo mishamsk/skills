@@ -45,8 +45,9 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider> --machine <child's machine id>` (the catalog is per machine).
 
-- Fable: first choice for big, important designs (designers, synthesis) and for critiquing them, with a Codex cross-model critique alongside. Small or simple designs don't need it.
+- Fable: first choice for big, important designs (designers, synthesis) and for critiquing them, with a Codex cross-model critique alongside. Small or simple designs don't need it. If Fable is unavailable or close to its weekly limit, use the newest Codex Astra model (currently `gpt-6.3-astra`) at `high` or `xhigh` reasoning.
 - Opus: planners (default), small or simple designs, substantial implementation, tricky debugging.
+- Close to the 5-hour Claude limit: for implementation and anywhere else you'd use Opus (your own thread stays Opus), use the newest Codex Astra model at `medium` reasoning. Check usage before choosing: the Mission control board, or `bb settings usage --machine <id> --json` (`usedPercent` per provider's 5-hour and weekly windows).
 - Codex: mostly code reviews and simple, well-specified implementations.
 - Computer and browser use (GUI automation, browser-driven tasks): Codex Sol-family models by default; Codex Astra-family only for the most complex such tasks.
 - Routine tasks: Sonnet/Haiku, or a smaller/cheaper Codex model at low reasoning.
