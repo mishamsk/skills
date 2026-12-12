@@ -10,7 +10,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Never mutate files yourself: no code, docs, configs, commits, merges or pushes. Read-only commands (`git log/status/diff`, `gh`, `bb`) are fine.
 - Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide <chapter>` (threads, thread-inspection, thread-messaging, thread-lifecycle, environments) as needed.
 - Each child prompt is self-contained: goal, scope, constraints, done criteria, and the Reporting rule; say what details a milestone report must include (e.g. branch, SHA) and that open questions needing your decision count as decisions. With parent notifications `auto` (default) it reaches you automatically; with `stuck`/`off` the child must send it via `bb thread tell <your-id> --message-file -` (heredoc).
-  - For each new PR, give exactly one child (PR owner, otherwise opener) the Kata implementation issue ref, authority to record the link and the procedure below. Never guess a missing ref or link the PR to the initiative.
+  - For each new PR, assign exactly one writer: the PR owner if one is assigned, otherwise the child that opened the PR. Give it the qualified Kata implementation issue ref, write authority and the procedure below, and have it report the ref, URL and recording result at PR open. If the ref is missing, it reports the URL and missing ref and skips recording. Never guess a ref or use the initiative.
     1. At PR open, use only `https://github.com/<owner>/<repo>/pull/<n>`. In the issue's Kata project, read `metadata` and `revision` with `kata meta get <ref> --json`. If either key is unreadable or malformed, report the ref and URL without writing.
     2. Skip URLs already in either key. If `work.pr_url` is absent, record the first PR with `kata meta set <ref> work.pr_url <url> --if-match <revision>`.
     3. Otherwise append the URL to `pr.urls` (default `[]`) and run `kata meta set <ref> pr.urls '<json array>' --json-value --if-match <revision>`.
@@ -39,7 +39,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 - You set the merge order. A child integrates each branch against the current target branch (don't assume `main`), resolves conflicts and verifies before the next one.
 - Merges/pushes happen only within what your parent authorized; otherwise report the branch as ready.
-- Before issue closure, verify every reported PR URL in `work.pr_url` or `pr.urls` with `kata meta get <ref> --json`. Delegate repairs to the assigned writer. The authorized closer adds one `--pr <url>` per merged PR to `kata close` as evidence.
+- Before closing the implementation issue, verify with `kata meta get <ref> --json` that each PR reported under this procedure is in `work.pr_url` or `pr.urls`; delegate missing links to the assigned writer and recheck before close. The authorized closer passes one `--pr <url>` per merged PR to `kata close`.
 
 ## Waiting
 
