@@ -10,6 +10,11 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 - Never mutate files yourself: no code, docs, configs, commits, merges or pushes. Read-only commands (`git log/status/diff`, `gh`, `bb`) are fine.
 - Delegate all hands-on work to child threads: `bb thread spawn --parent-self --project <id> --prompt-file - ...`. Consult `bb guide <chapter>` (threads, thread-inspection, thread-messaging, thread-lifecycle, environments) as needed.
 - Each child prompt is self-contained: goal, scope, constraints, done criteria, and the Reporting rule; say what details a milestone report must include (e.g. branch, SHA) and that open questions needing your decision count as decisions. With parent notifications `auto` (default) it reaches you automatically; with `stuck`/`off` the child must send it via `bb thread tell <your-id> --message-file -` (heredoc).
+  - For each new PR, give exactly one child (PR owner, otherwise opener) the Kata implementation issue ref, authority to record the link and the procedure below. Never guess a missing ref or link the PR to the initiative.
+    1. At PR open, use only `https://github.com/<owner>/<repo>/pull/<n>`. In the issue's Kata project, read `metadata` and `revision` with `kata meta get <ref> --json`. If either key is unreadable or malformed, report the ref and URL without writing.
+    2. Skip URLs already in either key. If `work.pr_url` is absent, record the first PR with `kata meta set <ref> work.pr_url <url> --if-match <revision>`.
+    3. Otherwise append the URL to `pr.urls` (default `[]`) and run `kata meta set <ref> pr.urls '<json array>' --json-value --if-match <revision>`.
+    4. On revision conflict, reread and retry up to three times. Leave both keys unchanged on merge or abandonment. Never backfill old PRs.
 - Implementers get their own worktree: if the gt Worktrees bb plugin is installed (its `gt-worktrees` skill is available), create worktree environments as that skill describes (`--environment-provider gt-worktree`); otherwise use `--new-environment worktree`.
 - Instruction files are AGENTS.md only: children must never create CLAUDE.md; persistent agent guidance goes in AGENTS.md (bb injects `<workspace>/.bb/AGENTS.md` and `~/.bb/AGENTS.md`).
 
@@ -34,6 +39,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 - You set the merge order. A child integrates each branch against the current target branch (don't assume `main`), resolves conflicts and verifies before the next one.
 - Merges/pushes happen only within what your parent authorized; otherwise report the branch as ready.
+- Before issue closure, verify every reported PR URL in `work.pr_url` or `pr.urls` with `kata meta get <ref> --json`. Delegate repairs to the assigned writer. The authorized closer adds one `--pr <url>` per merged PR to `kata close` as evidence.
 
 ## Waiting
 
