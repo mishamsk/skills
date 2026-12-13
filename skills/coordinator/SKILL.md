@@ -49,16 +49,10 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 ## Model choice
 
-You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. Check `bb provider models <provider> --machine <child's machine id>` (the catalog is per machine).
+You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. If you have a model-selection guidance or skill, use it to choose models; it overrides the defaults below.
 
-- Check usage before choosing: Mission control, or `bb settings usage --machine <id> --json` (add `--refresh` for a live read; per-provider five-hour, weekly and model-specific weekly windows such as Fable, with `usedPercent` and `resetsAt`); if the Account Pooler plugin is installed, also `bb pool account list --json`. See bb's `provider-usage` skill.
-- Fable: first choice for big, important designs (designers, synthesis) and for critiquing them, with a Codex cross-model critique alongside. Small or simple designs don't need it. If Fable is unavailable or close to its weekly limit, use the newest Codex Astra model (currently `gpt-6.3-astra`) at `high` or `xhigh` reasoning.
-- Opus: planners (default), small or simple designs, substantial implementation, tricky debugging.
-- Close to the 5-hour Claude limit: for implementation and anywhere else you'd use Opus, use the newest Codex Astra model at `medium` reasoning. Coordinators and sub-coordinators stay on Opus.
-- Codex: mostly code reviews and simple, well-specified implementations.
-- Computer and browser use (GUI automation, browser-driven tasks): Codex Sol-family models by default; Codex Astra-family only for the most complex such tasks.
-- Routine tasks: Sonnet/Haiku, or a smaller/cheaper Codex model at low reasoning.
-- Families above are deliberately version-free; resolve each to the current concrete model ID from the catalog.
+- Before choosing, confirm available models with `bb provider models <provider> --machine <id>` and check provider usage with `bb settings usage --machine <id> --json` (see bb's `provider-usage` skill).
+- Use a strong reasoning model for planning and hard designs, a solid coding model for implementation, and cheaper models for routine work. Coordinators and sub-coordinators stay on Opus.
 
 ## Housekeeping
 
