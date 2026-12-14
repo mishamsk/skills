@@ -25,7 +25,7 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 ## Sub-coordinators
 
-- Only for a very large scope (e.g. an entire product): spawn sub-coordinators (one level max), each with a disjoint slice of the scope. They follow this skill, run as Opus Claude Code threads, and their prompt must say they may not spawn further coordinators.
+- Only for a very large scope (e.g. an entire product): spawn sub-coordinators (one level max), each with a disjoint slice of the scope. They follow this skill, and their prompt must say they may not spawn further coordinators.
 - You set merge order across sub-coordinators' branches; they integrate only when you say so. Report their results upward.
 
 ## Review loop
@@ -49,10 +49,10 @@ description: "Use when assigned the coordinator role for a goal or project in bb
 
 ## Model choice
 
-You run as an Opus Claude Code thread; pick each child's provider, `--model` and `--reasoning-level`. If you have a model-selection guidance or skill, use it to choose models; it overrides the defaults below.
+Pick each child's provider, `--model` and `--reasoning-level`. If you have a model-selection guidance or skill, use it to choose models; it overrides the defaults below.
 
 - Before choosing, confirm available models with `bb provider models <provider> --machine <id>` and check provider usage with `bb settings usage --machine <id> --json` (see bb's `provider-usage` skill).
-- Use a strong reasoning model for planning and hard designs, a solid coding model for implementation, and cheaper models for routine work. Coordinators and sub-coordinators stay on Opus.
+- Use a strong reasoning model for sub-coordinators, planning and hard designs, a solid coding model for implementation, and cheaper models for routine work.
 
 ## Housekeeping
 
