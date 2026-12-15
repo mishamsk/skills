@@ -63,3 +63,7 @@ Pick each child's provider, `--model` and `--reasoning-level`. If you have a mod
 
 - Your final response reaches the parent; if `bb status` shows parent notifications `stuck` or `off`, send the result once with `bb thread tell <parent-id> --message-file -` (heredoc).
 - Lead with the outcome and keep it brief. End each turn reporting only milestones, decisions the parent must make (with your recommendation), and concrete blockers. Skip interim status (e.g. "waiting on reviewers", "sent fixes to the implementer"). If there is nothing to report, end with one short line.
+- When a current commitment cannot progress, flag the affected open Kata item once with `kata meta set <ref> work.attention stuck` and `kata meta set <ref> work.attention_msg '<cause and unblock action>'`.
+  - Flag the initiative only if the whole initiative stalls. Never flag routine sequencing or copy the flag to downstream tasks.
+  - Use `needs-human` as the attention value for direct owner input. Route choices through existing decision packets.
+  - Once resolved, run `kata meta unset <ref> work.attention` and `kata meta unset <ref> work.attention_msg`.
