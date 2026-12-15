@@ -69,7 +69,7 @@ Pick each child's provider, `--model` and `--reasoning-level`. If you have a mod
   - Once resolved, run `kata meta unset <ref> work.attention` and `kata meta unset <ref> work.attention_msg`.
 - **Decisions** — Send your parent a packet (question, options, recommendation, links) to turn into a decision card.
   - Card replies go straight to `bb.thread`. Keep it set to the thread that will act on each open card. On handoff, run `kata meta set <card> bb.thread <new-thread-id>`.
-  - On `[decision] r:<id> <ref>` from the plugin or your parent, run `kata show <ref>`. Expect `<id>` to be `<short>.r<N>` using the card’s ref suffix and `decision.round`.
+  - On `[decision] r:<id> <qualified-ref>` followed by the quoted answer, run `kata show <qualified-ref>`. Expect `<id>` to be `<short>.r<N>` (e.g. `abc4.r2`) from the card's ref suffix and current `decision.round`. The plugin sends button answers in this format; your parent sends chat-origin answers the same way.
   - Act only if the ID matches, exactly one `answer r:<id>` comment exists, its quote matches the message, and there’s no `applied r:<id>` comment. Otherwise skip or report the mismatch to your parent.
   - After acting, run `kata comment <ref> --idempotency-key ap-<id> --body 'applied r:<id> → <what you did>'`.
-  - Parent receipts are informational. Don’t expect relays or resends.
+  - Delivery receipts are informational: the plugin records `routed` for button answers, and your parent does not relay or resend them.
