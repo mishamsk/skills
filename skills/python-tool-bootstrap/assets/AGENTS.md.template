@@ -1,0 +1,3 @@
+- Match the design to a personal, local development tool. Keep it simple and handle failures you can realistically encounter in local use.
+- Favor strict typing over unit tests. Keep the suite small and fast with a few end-to-end happy-path tests. Supplement them with manual smoke checks. Skip exhaustive coverage, edge cases, and rare failures.
+- Use `just` recipes for formatting, linting, type checking, testing, and repeatable development tasks. Give each repo script a recipe and inline short scripts directly in recipes.
