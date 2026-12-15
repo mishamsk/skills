@@ -67,3 +67,9 @@ Pick each child's provider, `--model` and `--reasoning-level`. If you have a mod
   - Flag the initiative only if the whole initiative stalls. Never flag routine sequencing or copy the flag to downstream tasks.
   - Use `needs-human` as the attention value for direct owner input. Route choices through existing decision packets.
   - Once resolved, run `kata meta unset <ref> work.attention` and `kata meta unset <ref> work.attention_msg`.
+- **Decisions** — Send your parent a packet (question, options, recommendation, links) to turn into a decision card.
+  - Card replies go straight to `bb.thread`. Keep it set to the thread that will act on each open card. On handoff, run `kata meta set <card> bb.thread <new-thread-id>`.
+  - On `[decision] r:<id> <ref>` from the plugin or your parent, run `kata show <ref>`. Expect `<id>` to be `<short>.r<N>` using the card’s ref suffix and `decision.round`.
+  - Act only if the ID matches, exactly one `answer r:<id>` comment exists, its quote matches the message, and there’s no `applied r:<id>` comment. Otherwise skip or report the mismatch to your parent.
+  - After acting, run `kata comment <ref> --idempotency-key ap-<id> --body 'applied r:<id> → <what you did>'`.
+  - Parent receipts are informational. Don’t expect relays or resends.
