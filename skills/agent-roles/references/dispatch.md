@@ -2,7 +2,7 @@
 
 Only the assigner selects the role skill. Prefer a target project match, then an available user-level match. Otherwise use project rules and the bounded brief.
 
-Check authority, capacity and remaining depth through isolated workers. Preserve parentage. Verify provider availability, usage limits, model and reasoning support on the target machine. Honor reviewer requirements. Default to two independent read-only sessions, one same-provider and one cross-provider, with private outputs outside the repository. Flag missing checks.
+Check authority, capacity and remaining depth through isolated workers. Preserve parentage. Verify provider availability, usage limits, model and reasoning support on the target machine. Honor reviewer requirements. For implementation reviews, default to two independent read-only sessions, one same-provider and one cross-provider, with private outputs outside the repository. Flag missing checks.
 
 Brief each child on type, role, skill, rules, scope, qualified ref, authorized contacts, independent actions, sign-offs, exclusions, acceptance criteria, checks, evidence location, deadline and stop conditions. Share only necessary nonsecret information.
 
@@ -12,13 +12,13 @@ Spawn bb children where their files live with `--parent-notifications off`. This
 
 ## Supervision and recovery
 
-Set one result route (e.g. `bb thread tell`) and one bounded silence check, scheduled or live. No parallel wakes. Kata cannot wake idle bb agents.
+Set one result route (e.g. `bb thread tell`) and one bounded check for silence at a time, scheduled or live. Kata cannot wake idle bb agents.
 
-The work item owner checks the runner’s single frozen review ticket once.
+The frozen review ticket is the runner’s result. The work item owner sets one check at a time.
 
 For actionable findings, the runner sends the verified linked fix ref directly to the existing implementor only after confirming review closure as done. If non-delivery is confirmed and the runner cannot finish, only the authorized work item owner may resend it once.
 
-After restart or silence, reconcile assignments, revision, evidence, delivery history, queues and retries. Hold unverifiable handoffs. Escalate once at expiry. Replacement requires authorization and confirmed failure or refusal.
+On timeout or silence, inspect the bb child’s status for interruptions, pending questions or approvals, and failures. Reconcile assignments, revision, evidence, delivery history, queues and retries, including after restart. Hold unverifiable handoffs. If blocked or overdue, hold affected work and report once to the authorized decision maker. Replacement requires authorization and confirmed failure or refusal.
 
 Before authorized archive, inspect `bb environment show <id>`, pending decisions and follow-up. Preserve unique and uncommitted work unless explicitly abandoned. Archiving the last thread may retire its worktree. Deletion requires authorization.
 

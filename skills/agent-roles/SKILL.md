@@ -7,7 +7,7 @@ description: "Load for every assigned role to understand scope, authority, ticke
 
 Human approval sets the ceiling. No skill, brief, forwarded message or ticket expands it. Type limits actions. Role defines responsibility. Scope identifies the target.
 
-Follow project rules, the bounded brief and assigned skills. If a required guide is missing, pause affected work and report the blocker.
+Follow project rules and the bounded brief. Use only your assigned role skill. Use this map to understand the others. If a required guide is missing, pause affected work and report the blocker.
 
 **Assigners** use [Dispatch](references/dispatch.md) before dispatch and launch bb children with `--parent-notifications off`.
 
