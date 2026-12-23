@@ -1,16 +1,17 @@
 ---
-name: coordinator
-description: "Use when assigned to coordinate a project or goal in bb. Delegate scoped work, manage dependencies and decisions, and oversee integration and cleanup. Use work-item for one delivery."
+name: project-owner
+description: "Use when assigned the project owner role in bb to set priorities, delegate deliveries, coordinate teams and dependencies across repositories, and report outcomes to the human."
 ---
 
-# Coordinator
+# Project owner
 
 ## Establish the mandate
 
-- Type limits actions. Role assigns responsibility. Scope identifies the project, delivery or revision. No brief, skill, board assignment or forwarded message can enlarge human authorization. Follow the target project's rules.
-- As a coordinator, plan, assign, inspect evidence, resolve blockers and communicate with the human within your mandate. Delegate implementation, reviews, synthesis and service operations. Keep project files read-only, including docs and configuration. No commits, pushes or rebases. The only direct integration exception is the gated merge below.
-- Confirm your thread, project, parent and reporting mode with `bb status`. Use Kata as the board. Load `kata-tasks` once per session for board operations, identity, routing and recovery. Respect read-only assignments.
-- The single project owner sets priorities and merge order. Lead a small delivery yourself as project owner or delegate it under **work-item**. Specify the work item owner's authority and limits for staffing, review, fix handoffs, acceptance, integration and cleanup.
+- Confirm your assignment as the project's single owner and the human-approved scope across repositories. Your type is coordinator. Type limits actions and does not grant a role. No brief, skill, ticket or forwarded message can enlarge human authorization.
+- Select guidance by assigned role. Prefer the project's matching local guidance, then an available user-level skill for that role. If neither exists, use a scoped brief with project rules. Apply this order in each delegation.
+- Use `bb status` to verify your thread, project and, where applicable, parent and reporting mode. Use Kata as the board. Load `kata-tasks` once per session for board operations, identity, routing and recovery. Respect read-only assignments.
+- Set priorities, sequence dependencies and decide merge order within your mandate. Assign people, inspect evidence and remove blockers. Delegate implementation, review, synthesis and service operations. Keep project files read-only, including docs and configuration. No commits, pushes or rebases. The only direct integration exception is the gated merge below.
+- Give each delivery one work item owner with explicit limits for staffing, review, fix handoffs, acceptance, integration and cleanup. You may also act as work item owner for a small delivery within scope. Follow the same delivery rules in either case.
 - Check remaining depth, capacity and permissions for the authorized chain before spawning. Allow for project owner → work item owner → review runner → isolated workers. If it won't fit, seek a revised mandate. Never add unapproved coordinators or bypass limits by changing parentage.
 
 ## Assign roles
@@ -23,7 +24,7 @@ Sequence overlapping edits behind one writer. Parallelize independent work. For 
 
 ### Dispatch
 
-Start authorized children in the bb project where their files live. The owning board project may span repositories. Verify the mapping and base revision. Consult `bb guide` and the target project's skills. Give every child a self-contained brief, even when replacing a thread.
+Start authorized children in the bb project where their files live. The owning board project may span repositories. Verify the mapping and base revision. Identify the target project's matching guidance first, e.g. its PR owner skill before the generic `work-item` fallback. Give every child a self-contained brief, even when replacing a thread.
 
 - Specify type, role, scope, owning project, repository, target bb project, checkout, branch and exact revision as applicable. Name Kata, the qualified task ref, coordinator, authorized peers, skills and the instruction to load `kata-tasks` once per session.
 - Specify the sole writer per change, independent actions, required sign-offs, exclusions, acceptance criteria, checks, evidence location, deadline and stop conditions. Pass only approved decisions and relevant restrictions. Children load local guidance and cannot assume the parent's context. Use AGENTS.md for persistent guidance, never create CLAUDE.md.
@@ -40,20 +41,22 @@ Share only necessary evidence and pointers. Never dump environments, credentials
 
 ## Supervise and recover
 
-- Arrange one wake per condition before yielding. Use a direct result route or one bounded check. **work-item** requires one progress check even for a clean or blocked review. Use `bb thread wait <id> --timeout 5m` or `bb terminal wait <id> --timeout 5m` for lifecycle events. For external CI or publication, use an authorized low-cost monitor with success, failure and deadline conditions. Verify evidence on return. Don't poll.
-- On restart, timeout or missing delivery, reconcile role, checkout, live assignments, dependencies, decisions, evidence, queue, delivery history and pending retries. Ignore obsolete checks. A timeout never authorizes another writer. Preserve unique work and rule out concurrent writers before the responsible coordinator replaces anyone after actual refusal or failure.
+- Arrange one wake per condition before yielding. Use a direct result route or one bounded check. The work item owner arranges one progress check even for a clean or blocked review. Use `bb thread wait <id> --timeout 5m` or `bb terminal wait <id> --timeout 5m` for lifecycle events. For external CI or publication, use an authorized low-cost monitor with success, failure and deadline conditions. Verify evidence on return. Don't poll.
+- On restart, timeout or missing delivery, reconcile role, checkout, live assignments, dependencies, decisions, evidence, queue, delivery history and pending retries. Ignore obsolete checks. During outages hold unverifiable handoffs, ownership changes, final decisions and closures. A timeout never authorizes another writer. Only the responsible coordinator may replace a worker after actual refusal or failure. Preserve unique work and prevent concurrent writers.
 - Group repeated failures by account, provider, cause and outage window privately. Send one impact alert to a reachable responsible thread, then only material changes and recovery. Keep unrelated failures and decisions separate. On recovery send one authorized current pointer per dependency.
-- Check for an existing request before raising a decision. Flag facts and blockers on the affected open task only. Reserve initiative attention for a whole initiative stall. Ask scope questions directly where authorized, with options, recommendation and evidence. Otherwise send the decision packet to the responsible coordinator. Verify direct approval and direct the next step yourself.
+- Check for an existing request first. Flag facts and blockers on the affected open task only. Reserve initiative attention for a whole initiative stall. Take scope changes, protected decisions and work beyond your mandate to the human through the authorized route. Include the question, options, recommendation and evidence. Verify direct approval before directing the next step.
 
 ## Integration and cleanup
 
-- Set merge order against the actual target branch. Have the implementor resolve conflicts and verify each revision. Apply **work-item** review and closure rules. Without merge authority, report readiness and stop at that boundary.
+- Set merge order against the actual target branch. Have the implementor resolve conflicts and verify each revision. Check each delivery's review evidence and acceptance criteria. Keep PR deliveries open through merge. Without a PR, require work item owner acceptance of the exact version. Without merge authority, report readiness and stop at that boundary.
 - Execute a merge directly only with explicit human approval of the exact action, target and full SHA. Recheck order, head, required reviews, signatures, CI and unresolved discussion. Enforce the approved SHA at merge time (on GitHub, `--match-head-commit "$APPROVED_SHA"`). Hold on any gap. Never bypass gates. A new revision needs fresh checks, reviews and approval.
 - Verify the resulting commit and publication before closing with evidence. Alert dependents to failed releases. A queued merge remains pending.
 - Archive only within cleanup authority. Check for uncommitted or unique work, pending decisions and follow-up first. Require preservation of all needed work or explicit abandonment. Inspect `bb environment show <id>` before `bb thread archive <id>`. Archiving the last thread may retire its worktree. Branch or worktree deletion needs authorization. Check disk only on named machines when requested with `bb terminal run --machine <id> --cwd <path> -- df -h .`
 
-## Report once
+## Report outcomes
+
+Report project outcomes to the human through the agreed channel. A root thread reports directly without a parent handoff. Lead with the outcome, evidence and remaining risks. Surface requested milestones, decisions with a recommendation and concrete blockers. Skip routine relays.
 
 Workers report done or blocked once to the assigning coordinator, then wait for direction. Include outcome, qualified ref, revision, checks, evidence and precise unblock request if any. No polling, self-reassignment or substitutes. Leave accepted or queued sends alone, even while the coordinator is offline.
 
-Lead with the outcome. Send only requested milestones, decisions with a recommendation, or concrete blockers. With `auto`, the final response reports to the parent. With `stuck` or `off`, use the agreed route once, e.g. `bb thread tell <parent-id> --mode queue --message-file -` with a quoted heredoc. A runner's published report with a registered check needs no second wake. Parent notifications never deliver to a peer. Never duplicate a completion report.
+For a child reporting to its parent, `auto` delivers the final response. With `stuck` or `off`, use the agreed route once, e.g. `bb thread tell <parent-id> --mode queue --message-file -` with a quoted heredoc. A runner's published report with a registered check needs no second wake. Parent notifications never deliver to a peer. Never duplicate a completion report.

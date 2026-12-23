@@ -1,3 +1,0 @@
-interface:
-  display_name: "Coordinator"
-  short_description: "Plan and delegate a project to child bb threads"

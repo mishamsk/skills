@@ -1,3 +1,3 @@
 interface:
-  display_name: "Work Item"
-  short_description: "Oversee one delivery, review and fix handoff"
+  display_name: "Work Item Owner"
+  short_description: "Coordinate one delivery through review and acceptance"

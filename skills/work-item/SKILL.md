@@ -1,21 +1,32 @@
 ---
 name: work-item
-description: "Use when assigned to own one delivery in bb, run an isolated review round, or handle its authorized fix handoff. Covers PRs, local changes and non-Git artifacts. Project coordination stays with the project owner."
+description: "Use when assigned the work item owner role in bb for one delivery. Coordinate implementation, isolated review, fixes and acceptance for a PR, local change or non-Git artifact."
 ---
 
-# Work item
+# Work item owner
 
-Follow the assigned role only. The work item owner and review runner are coordinators with different scopes. The implementor, reviewers, aggregator and verifiers are workers. Neither a ticket nor this procedure confers ownership of a project or authority to spawn, edit, publish, merge or clean up.
+The work item owner is a coordinator for one assigned delivery. Type, ticket assignment and skill selection confer no additional authority or project ownership. As owner, delegate hands-on work. Keep project files read-only. No commits, pushes or rebases. The only direct integration exception is the gated merge below.
 
-Use Kata as the board. Load **kata-tasks** once per session for assignment, records, waits and recovery. Keep isolated review workers off the board. Follow project-specific owner and review skills, providers, order, signatures, approval and publication rules. Hold any incompatible step for the assigning coordinator.
+Review runners (coordinator type) and implementors (worker type) follow only their explicitly assigned procedures below. Neither assumes the owner's role.
+
+Select guidance by assigned role, including when delegating. Prefer the target project's matching local guidance, such as its PR owner skill, then the available user-level role skill. Otherwise use a scoped brief with project rules. Preserve required providers, review order, signatures, approvals and publication rules. Hold conflicting steps for clarification.
+
+Use Kata as the board. Load `kata-tasks` once per session for records, waits and recovery. Keep isolated review workers off the board.
+
+## Delegate within scope
+
+- Check `bb status` and the brief. Verify scope, project, checkout, revision, assignee, access and reporting route. Before spawning, verify authority, capacity and remaining depth through the review runner and isolated workers.
+- Give each child its type, role, qualified task, repository, target bb project, checkout, revision, local guidance, coordinator and authorized peers. Specify independent actions, sign-offs, exclusions, acceptance criteria, checks, evidence location, deadline, stop conditions and a route that works while you're offline. Instruct board users to load `kata-tasks` once per session.
+- Start authorized children where their files live. Follow repository policy, including non-Git and direct checkouts. Default to a separate worktree per Git implementor. Prefer `gt-worktrees` with explicit branch and base, requiring an existing branch for adoption. Attach readers only where allowed. Record the returned thread ID and verify placement, assignee, route and access before edits.
+- Follow model guidance and check provider availability, usage limits and supported reasoning levels on the target machine. Record missing required providers as outstanding checks. Require children to verify identity with `bb status` and only the needed nonsecret `BB_THREAD_ID`. Share minimal evidence. Never print environments, credentials, tokens, account details or raw usage data.
+- Arrange one wake per condition. Prefer `--parent-notifications stuck` for direct results, peer exchanges or a registered review check. Use `auto` when each final should report to the parent, including after peer-triggered turns. Respect existing settings. With `stuck` or `off`, use the agreed result route once. Peer handoffs need their own authorized destination.
 
 ## Work item owner — one delivery
 
-1. Confirm the approved outcome, qualified delivery ref, acceptance criteria, checks, evidence location, deadline, report route and limits. Verify target project, checkout, revision, assignee and access. Use **coordinator** for delegation, model choices, reporting and cleanup. Stay read-only except for authorized coordination and a gated merge.
-2. Appoint one implementor per change. For work spanning repositories, scope each writer separately and order dependencies. Give each the mandate, sign-offs, exclusions and authorized peer routes. Require a tested full SHA or exact artifact version. Allow publication only within scope.
-3. For each new PR designate one recorder, the assigned PR owner or otherwise the opener. Supply the qualified implementation task and recording authority. Require the URL, ref and recording result at opening. Never guess a missing ref or substitute the initiative.
-4. Freeze edits at the verified revision. Open one review ticket under the delivery per round. Appoint a fresh review runner, identify the existing implementor and explicitly authorize the direct fix route and its limits where permitted. Record the runner and revision. A local artifact needs a stable version and evidence accessible to reviewers.
-5. Before yielding, choose exactly one bounded progress check for the round, a live board wait or a scheduled self-check. Cover clean and blocked outcomes too. Use the published report as the result route. Avoid parallel monitors, extra completion wakes and routine fix relays.
+1. Confirm the approved outcome and appoint one implementor per change. Across repositories, scope each writer separately and order dependencies. Require a tested full SHA or exact artifact version. Allow publication only within scope.
+2. For each new PR designate one recorder, the assigned PR owner or otherwise the opener. Supply the qualified implementation task and recording authority. Require the URL, ref and recording result at opening. Never guess a missing ref or substitute the initiative.
+3. Freeze edits at the verified revision. Open one review ticket under the delivery per round. Appoint a fresh review runner, identify the existing implementor and explicitly authorize the direct fix route and its limits where permitted. Record the runner and revision. A local artifact needs a stable version and evidence accessible to reviewers.
+4. Before yielding, choose exactly one bounded progress check for the round, a live board wait or a scheduled self-check. Cover clean and blocked outcomes too. Use the published report as the result route. Avoid parallel monitors, extra completion wakes and routine fix relays.
 
 ## Review runner — one frozen round
 
@@ -40,9 +51,12 @@ Close review and fix tickets on their own evidence only where adopted and author
 
 ## Work item owner — recover and finish
 
+- After interruption reconcile role, checkout, assignment, dependencies, decisions, evidence, queued messages and retries. During outages continue only independent authorized work. Hold unverifiable handoffs, ownership changes, final decisions and closures. Replace a worker only within authority after confirmed refusal or failure, preserving unique work and preventing concurrent writers.
 - On timeout, inspect the tickets, revision, assignment, child state and pending retries. Renew one check within the deadline or flag the blocker once at expiry. Never start a second writer on timeout. Once the review closes, verify done status, revision, verdict, evidence and linked fix. Follow any open fix through the implementor's report and one deadline check for silence. Ignore obsolete checks.
 - If a handoff seems missing, check both tickets, sender, assignment, revision, queue and delivery history. An empty queue proves nothing. Only the authorized owner may resend the same ref once, only on confirmed non-delivery when the runner cannot finish. Hold on uncertainty. If the board or shared storage fails, keep edits frozen until the report and link can be verified.
 - Verify fixes and decide on deferrals and fresh rounds. Re-review changed implementations until clean under project rules. On stalled progress consider a stronger authorized model or revisit the design. Use an independent read-only stalemate breaker for technical disputes. Take product, scope and protected decisions to the human through the approved route.
-- **PR delivery** stays open through merge. Check every reported PR against the delivery record. Return missing links to the recorder and edits or rebases to the implementor. Changed revisions require fresh checks, review and explicit approval. Only an explicitly authorized coordinator may merge directly under the **coordinator** gates with an enforced full-SHA guard. Verify the resulting commit and publication, alert dependents to failures and close with evidence for each merged PR.
+- **PR delivery** stays open through merge, including while queued. Check every reported PR against the delivery record. Return missing links to the recorder and edits or rebases to the implementor.
+- **Direct merge** requires delegated merge authority and explicit human approval of the exact action, target and full SHA. Recheck the target branch, merge order, current head, required reviews, signatures, CI and unresolved discussion. Enforce the approved SHA at merge time (on GitHub, `--match-head-commit "$APPROVED_SHA"`). Hold on any gap. Changed revisions require fresh checks, review and approval. Verify the resulting commit and publication, alert dependents to failures and close with evidence for each merged PR.
 - **Without a PR**, verify the exact delivered version and checks against acceptance criteria. Close on work item owner acceptance with evidence. Require Git only where used. Neither review nor fix closure grants approval.
-- Report the outcome or blocker once to the assigning coordinator and wait. Preserve the checkout and evidence until authorized cleanup is safe.
+- Archive only with cleanup authority. Check for uncommitted or unique work and pending follow-up. Require preservation or explicit abandonment. Archiving the last thread may retire its worktree. Branch and worktree deletion need authorization.
+- Report the outcome or blocker once through the agreed route and wait. Include the qualified ref, revision, checks, evidence and any precise unblock request.
