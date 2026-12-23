@@ -1,0 +1,3 @@
+interface:
+  display_name: "Kata Tasks"
+  short_description: "Track Kata issues, decisions, reviews and fixes"
