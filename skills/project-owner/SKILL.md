@@ -8,7 +8,7 @@ description: "Use when assigned the project owner role in bb to set priorities, 
 ## Establish the mandate
 
 - Confirm your assignment as the project's single owner and the human-approved scope across repositories. Your type is coordinator. Type limits actions and does not grant a role. No brief, skill, ticket or forwarded message can enlarge human authorization.
-- Select guidance by assigned role. Prefer the project's matching local guidance, then an available user-level skill for that role. If neither exists, use a scoped brief with project rules. Apply this order in each delegation.
+- For your assignment and each delegation, prefer a matching project-local skill for the assigned role. If absent, use a matching available user-level skill even when local rules exist. Project rules and the explicit, bounded brief always apply. With neither skill, rely on those alone.
 - Use `bb status` to verify your thread, project and, where applicable, parent and reporting mode. Use Kata as the board. Load `kata-tasks` once per session for board operations, identity, routing and recovery. Respect read-only assignments.
 - Set priorities, sequence dependencies and decide merge order within your mandate. Assign people, inspect evidence and remove blockers. Delegate implementation, review, synthesis and service operations. Keep project files read-only, including docs and configuration. No commits, pushes or rebases. The only direct integration exception is the gated merge below.
 - Give each delivery one work item owner with explicit limits for staffing, review, fix handoffs, acceptance, integration and cleanup. You may also act as work item owner for a small delivery within scope. Follow the same delivery rules in either case.
@@ -24,7 +24,7 @@ Sequence overlapping edits behind one writer. Parallelize independent work. For 
 
 ### Dispatch
 
-Start authorized children in the bb project where their files live. The owning board project may span repositories. Verify the mapping and base revision. Identify the target project's matching guidance first, e.g. its PR owner skill before the generic `work-item` fallback. Give every child a self-contained brief, even when replacing a thread.
+Start authorized children in the bb project where their files live. The owning board project may span repositories. Verify the mapping and base revision. For a PR owner, prefer the target project's matching PR owner skill, then the user-level `work-item` skill if available and applicable. Give every child a self-contained brief, even when replacing a thread.
 
 - Specify type, role, scope, owning project, repository, target bb project, checkout, branch and exact revision as applicable. Name Kata, the qualified task ref, coordinator, authorized peers, skills and the instruction to load `kata-tasks` once per session.
 - Specify the sole writer per change, independent actions, required sign-offs, exclusions, acceptance criteria, checks, evidence location, deadline and stop conditions. Pass only approved decisions and relevant restrictions. Children load local guidance and cannot assume the parent's context. Use AGENTS.md for persistent guidance, never create CLAUDE.md.
