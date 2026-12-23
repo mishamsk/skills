@@ -6,23 +6,25 @@ Apply the [identity and write checks](../SKILL.md#before-every-write) to every m
 
 At opening, the one authorized recorder uses the implementation issue in its own project. Report the ref, URL and result. If the ref is missing, report the URL and gap without writing. Never use the initiative or backfill old PRs.
 
-1. For GitHub use only `https://github.com/<owner>/<repo>/pull/<n>`. Use other hosts' approved conventions where applicable. Read `kata meta get "$REF" --as "$BB_THREAD_ID" --json`. Require readable metadata and revision. Validate both keys when present, a URL string in `work.pr_url` and an array of URL strings in `pr.urls`. On malformed data hold and report.
+1. For GitHub use only `https://github.com/<owner>/<repo>/pull/<n>`. Use other hosts' approved conventions where applicable. Read `kata meta get "$REF" --as "$BB_THREAD_ID" --teammate "" --json`. Require readable metadata and revision. Validate both keys when present, a URL string in `work.pr_url` and an array of URL strings in `pr.urls`. On malformed data hold and report.
 2. Skip a URL already in either key. If the primary key is absent, set it. Otherwise append to the existing array (default empty), preserving every URL. Encode the updated array as JSON. Choose only the applicable command.
 3. On revision conflict reread both keys, deduplicate and recompute, with at most three retries. Verify the result. Leave both keys intact on merge or abandonment.
 
 ```sh
-kata meta set "$REF" work.pr_url "$URL" --if-match "$REV" --as "$BB_THREAD_ID" --agent
-kata meta set "$REF" pr.urls "$URLS_JSON" --json-value --if-match "$REV" --as "$BB_THREAD_ID" --agent
+kata meta set "$REF" work.pr_url "$URL" --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
+kata meta set "$REF" pr.urls "$URLS_JSON" --json-value --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
 ```
 
 ## Review and fix
+
+On create exit 5, read the matches, including earlier rounds. Reuse the ticket for the same key and work. Only if all matches are distinct rounds or fixes and no duplicate exists, retry a look-alike refusal with `--force-new` and the original idempotency key. Never force an idempotency mismatch.
 
 1. **Work item owner.** Freeze the full SHA or exact artifact version. Search open and closed tickets by a stable key from delivery UID and round number. Include the key in the title so it stays searchable. Verify any match, including the revision. Create only if absent. Record the fresh runner on the delivery and verify assignment and route before review.
 
 ```sh
 kata create "$ROUND_KEY" --project "$PROJECT" --parent "$DELIVERY" --label review-round \
   --meta "review.head=$HEAD" --meta "review.writer=$WRITER" --meta "review.manager=$BB_THREAD_ID" \
-  --body "$SCOPE" --idempotency-key "$ROUND_KEY" --as "$BB_THREAD_ID" --json
+  --body "$SCOPE" --idempotency-key "$ROUND_KEY" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
 2. **Review runner.** Confirm ownership or claim the authorized unowned round and set your route. Collect isolated private reports. Reviewers, aggregators and verifiers never write to Kata. Check the current revision before reporting. On partial, stale or missing checks, preserve evidence, name the gap, set stuck attention on the open round and withhold the handoff.
@@ -32,16 +34,16 @@ kata create "$ROUND_KEY" --project "$PROJECT" --parent "$DELIVERY" --label revie
 kata create "$FIX_KEY" --project "$PROJECT" --parent "$DELIVERY" --related "$ROUND" \
   --label review-fix --owner "$WRITER" --meta "bb.thread=$WRITER" \
   --meta "review.round=$ROUND" --meta "review.head=$HEAD" --body "$FINDINGS" \
-  --idempotency-key "$FIX_KEY" --as "$BB_THREAD_ID" --json
+  --idempotency-key "$FIX_KEY" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
 4. **Publish once.** Record full revision, verdict, evidence, missing checks and optional qualified fix ref. Reread and verify the report, then use the new issue revision for closure. Only where independent child closure is adopted, close the completed review with real evidence and any required confirmation. Hold on any unmet gate.
 
 ```sh
-kata meta set "$ROUND" review.result "$RESULT_JSON" --json-value --if-match "$REV" --as "$BB_THREAD_ID" --agent
+kata meta set "$ROUND" review.result "$RESULT_JSON" --json-value --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
 kata close "$ROUND" --done -m "$SUMMARY" --reviewed "$REVIEWED_PATH" \
-  --if-match "$UPDATED_REV" --idempotency-key "$CLOSE_KEY" --as "$BB_THREAD_ID" --agent
-kata show "$ROUND" --as "$BB_THREAD_ID" --json
+  --if-match "$UPDATED_REV" --idempotency-key "$CLOSE_KEY" --as "$BB_THREAD_ID" --teammate "" --agent
+kata show "$ROUND" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
 5. **Handoff.** Only after verifying successful done closure and the exact linked fix, the authorized runner sends just its qualified ref via `bb thread tell "$WRITER" "$FIX" --mode queue --json`. Never send on clean or partial results. The work item owner does not routinely relay.
@@ -52,7 +54,7 @@ kata show "$ROUND" --as "$BB_THREAD_ID" --json
 The work item owner chooses **one** before yielding. A live wait works only during a running turn.
 
 ```sh
-kata wait "$ROUND" --until attention --timeout 5m --as "$BB_THREAD_ID" --json
+kata wait "$ROUND" --until attention --timeout 5m --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
 Alternatively schedule one authorized check for the owner's own thread and verify the queue.
