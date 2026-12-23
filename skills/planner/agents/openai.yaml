@@ -1,0 +1,3 @@
+interface:
+  display_name: "Planner"
+  short_description: "Turn agreed goals and evidence into a sequenced plan"

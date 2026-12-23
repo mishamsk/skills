@@ -1,0 +1,3 @@
+interface:
+  display_name: "Verifier"
+  short_description: "Verify assigned review claims in isolation"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "One-Off Helper"
+  short_description: "Handle one explicitly assigned task outside a project"

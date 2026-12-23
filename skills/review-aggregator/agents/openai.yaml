@@ -1,0 +1,3 @@
+interface:
+  display_name: "Review Aggregator"
+  short_description: "Deduplicate review findings for the review runner"

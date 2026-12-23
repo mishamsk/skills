@@ -1,0 +1,3 @@
+interface:
+  display_name: "Researcher"
+  short_description: "Investigate a bounded question and report evidence"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Review Runner"
+  short_description: "Coordinate one frozen review round and report its result"
