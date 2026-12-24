@@ -28,7 +28,7 @@ kata create "$ROUND_KEY" --project "$PROJECT" --parent "$DELIVERY" --label revie
 ```
 
 2. **Review runner.** Confirm ownership or claim the authorized unowned round and set your route. Collect isolated private reports. Reviewers, aggregators and verifiers never write to Kata. Check the current revision before reporting. On partial, stale or missing checks, preserve evidence, name the gap, set stuck attention on the open round and withhold the handoff.
-3. **Only for complete actionable findings**, search by a stable key derived from the review UID. Reuse or create one sibling fix for all findings. Verify the parent, linked round, revision, existing implementor and route. Clean reports skip the fix entirely.
+3. **Fix ticket.** An incomplete report never creates a fix. In a complete report, separate blockers under the assigned criteria from follow-ups. If nothing blocks, skip the fix. Otherwise search by a stable key derived from the review UID. Reuse or create one sibling fix covering only the blockers. Verify the parent, linked round, revision, existing implementor and route.
 
 ```sh
 kata create "$FIX_KEY" --project "$PROJECT" --parent "$DELIVERY" --related "$ROUND" \
@@ -46,7 +46,7 @@ kata close "$ROUND" --done -m "$SUMMARY" --reviewed "$REVIEWED_PATH" \
 kata show "$ROUND" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
-5. **Handoff.** Only after verifying successful done closure and the exact linked fix, the authorized runner sends just its qualified ref via `bb thread tell "$WRITER" "$FIX" --mode queue --json`. Never send on clean or partial results. The work item owner does not routinely relay.
+5. **Handoff.** Only after verifying successful done closure and the exact linked fix, the authorized runner sends just its qualified ref via `bb thread tell "$WRITER" "$FIX" --mode queue --json`. Never send on partial results or complete results without blocking findings. The work item owner does not routinely relay.
 6. **Implementor.** Verify sender, active assignment, both tickets, common delivery, exact completed verdict and unchanged full head before editing. Ignore work underway or done. Hold on uncertainty. Test all authorized fixes. Leave unresolved or disputed items open with specifics. Where permitted close only the fully resolved fix with the tested revision and checks. Report once to the work item owner and wait.
 
 ## One progress check per round
