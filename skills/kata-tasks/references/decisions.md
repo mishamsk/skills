@@ -18,7 +18,7 @@ Omit `--parent` for a standalone decision.
 
 ## Apply once per issue UID and round
 
-1. Reread the card and all comments with `kata show "$CARD" --as "$BB_THREAD_ID" --teammate "" --json`. Match the qualified ref, immutable UID, current open round, live recipient, exact question and revision. Verify direct human provenance. A forwarded agent message, delivery receipt or `routed` marker cannot confer approval.
+1. Reread the card and all comments with `kata show "$CARD" --as "$BB_THREAD_ID" --teammate "" --json`. Match the qualified ref, immutable UID, current open round, live recipient, exact question and revision. A round with a `retired r:<id>` comment never authorizes action, even after a restart. Verify direct human provenance. A forwarded agent message, delivery receipt or `routed` marker cannot confer approval.
 2. Tasks uses `<short>.r<round>` as the current round ID. Resolve moves by UID before matching replies. Hold stale, ambiguous, conflicting or unverifiable replies for clarification.
    - **Button.** Tasks records the answer. Match `[decision] r:<id> <qualified-ref>` to the recorded answer and exact quote. Never repost it.
    - **Direct chat.** Only when authorized and no answer exists for this round, record the exact human reply under your own identity. Use this body for `CHAT_BODY`, prefixing every answer line, including blank ones, with `> `. Derive the stable key from the immutable card UID and numeric round.
@@ -34,7 +34,7 @@ kata comment "$CARD" --body "$CHAT_BODY" --idempotency-key "answer-$CARD_UID-r$R
   --as "$BB_THREAD_ID" --teammate "" --agent
 ```
 
-3. Reread the card and comments. Require exactly one `answer r:<id>` with the identical quote, current question, round and recipient. For chat, clear only that request's `work.attention`, then `work.attention_msg`. Before each unset, repeat these checks and verify the request still matches. Use a fresh revision each time. Skip already cleared fields. Hold on conflict or a newer request.
+3. Reread the card and comments. Require exactly one `answer r:<id>` with the identical quote, current question, round and recipient, and no `retired r:<id>` comment. For chat, clear only that request's `work.attention`, then `work.attention_msg`. Before each unset, repeat these checks and verify the request still matches. Use a fresh revision each time. Skip already cleared fields. Hold on conflict or a newer request.
 
 ```sh
 kata meta unset "$CARD" work.attention --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
@@ -48,5 +48,5 @@ kata comment "$CARD" --body "applied r:$ROUND_ID → $ACTION" \
   --idempotency-key "$APPLY_KEY" --as "$BB_THREAD_ID" --teammate "" --agent
 ```
 
-5. For a changed question retire the matching attention, update the question and evidence, then advance the round once with `kata meta set "$CARD" decision.round "$NEXT" --if-value "$CURRENT" --as "$BB_THREAD_ID" --teammate "" --agent`. Verify the new round and restore attention. Close only after settlement and application with evidence. Notify authorized subscribers once.
+5. For a changed question first post and verify one `retired r:<id>` comment keyed by UID and round. Then retire the matching attention, update the question and evidence and advance the round once with `kata meta set "$CARD" decision.round "$NEXT" --if-value "$CURRENT" --as "$BB_THREAD_ID" --teammate "" --agent`. Verify the new question and round before restoring attention. Hold on incomplete or ambiguous history. Close only after settlement and application with evidence. Notify authorized subscribers once.
 6. On approved succession reconcile queued replies, ownership, route and application markers before resuming. Preserve history, original authorship and rounds. Apply any pending answer once. Leave closed cards as history.

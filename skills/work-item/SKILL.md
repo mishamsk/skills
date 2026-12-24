@@ -7,14 +7,14 @@ description: Use only when explicitly assigned the Work Item Owner role.
 
 - Load `agent-roles` for the role map and `kata-tasks` for the shared Kata board once per session.
 - Coordinate one delivery in one repository or on one service or artifact. Escalate cross-repository dependencies to the project owner. Delegate each change to one implementor.
-- Assign one recorder to log each new PR URL on the qualified implementation task at opening. Keep delivery open through verified merge.
-- Accept non-PR work on evidence. Merge only with authority and human approval of the exact target and revision.
-- Report the outcome or blocker once to the project owner, then wait.
+- Assign one recorder to log each PR URL on the qualified implementation task at opening. Keep delivery open through verified merge.
+- Accept non-PR work on evidence. Merge only with authority and human approval of the exact target and revision. Report once to the assigner, then wait.
 
 ## Review rounds
 
 - Apply project rules first. Otherwise classify each part by purpose. Default to production.
-- **Production** covers private and open-source products. Review fully after each fix until no major or minor findings remain except minor optional additions recorded as follow-ups. Never defer defects. Nits do not restart review.
-- **Dev tools** include personal and in-project tooling. Check promised behavior, leaks and irreversible damage in one pass. Flag failures and leaks immediately. Only credible risk of irreversible destruction blocks review. Recheck fixes narrowly. Skip cleanup and extensive tests.
-- Freeze one revision per round. Give a fresh runner one ticket, tiers and blocking criteria. Authorize direct handoff of verified fix references to the implementor within scope.
-- Set one bounded wait or scheduled check. Investigate silence and follow any fix. Incomplete rounds never count. Changed revisions need fresh checks, review and approval.
+- **Production** includes private and open-source products. Repeat full review until no major or minor findings remain except optional minor additions logged as follow-ups. Defects block. Nits do not.
+- **Dev tools** include personal and project tooling. Check promised behavior, leaks and irreversible damage in one pass. Only credible risk of irreversible damage blocks review. Skip polish and broad tests.
+- Hold acceptance and publication for unmet requirements or leaks. Once review closes, separately assign any needed correction not covered by the blocker fix.
+- Freeze each revision. Give a fresh runner one ticket with tiers, blocking criteria and prior follow-ups. Authorize direct fix handoff within scope. Set one bounded check and investigate silence.
+- Recheck affected parts by tier. A focused tooling recheck suffices if product behavior is unaffected. Incomplete checks never count. Renew required approvals. Escalate stalled rounds.
