@@ -19,7 +19,7 @@ kata meta set "$REF" pr.urls "$URLS_JSON" --json-value --if-match "$REV" --as "$
 
 On create exit 5, read the matches, including earlier rounds. Reuse the ticket for the same key and work. Only if all matches are distinct rounds or fixes and no duplicate exists, retry a look-alike refusal with `--force-new` and the original idempotency key. Never force an idempotency mismatch.
 
-1. **Work item owner.** Freeze the full SHA or exact artifact version. Search open and closed tickets by a stable key from delivery UID and round number. Include the key in the title so it stays searchable. Verify any match, including the revision. Create only if absent. The scope carries the applicable tiers, blocking criteria and prior follow-ups. Record the fresh runner on the delivery and verify assignment and route before review.
+1. **Work item owner.** Freeze the full SHA or exact artifact version. Search open and closed tickets by a stable key from delivery UID and round number. Include the key in the title so it stays searchable. Verify any match, including the revision. Create only if absent. The round body carries the applicable tiers, review scope and prior follow-ups. In mixed changes recheck each affected part at its tier. Record the fresh runner on the delivery and verify assignment and route before review.
 
 ```sh
 kata create "$ROUND_KEY" --project "$PROJECT" --parent "$DELIVERY" --label review-round \
@@ -27,8 +27,8 @@ kata create "$ROUND_KEY" --project "$PROJECT" --parent "$DELIVERY" --label revie
   --body "$SCOPE" --idempotency-key "$ROUND_KEY" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
-2. **Review runner.** Confirm ownership or claim the authorized unowned round and set your route. Collect isolated private reports. Reviewers, aggregators and verifiers never write to Kata. Check the current revision before reporting. On partial, stale or missing checks, preserve evidence, name the gap, set stuck attention on the open round and withhold the handoff. Raise an immediate redacted alert for a leak or failed promise as attention on the round, not a verdict.
-3. **Fix ticket.** An incomplete report never creates a fix. In a complete report, separate blockers under the assigned criteria from follow-ups. If nothing blocks, skip the fix. Otherwise search by a stable key derived from the review UID. Reuse or create one sibling fix covering only the blockers. Verify the parent, linked round, revision, existing implementor and route.
+2. **Review runner.** Confirm ownership or claim the authorized unowned round and set your route. Collect isolated private reports. Reviewers, aggregators and verifiers never write to Kata. Check the current revision before reporting. On partial, stale or missing checks, preserve evidence, name the gap, set stuck attention on the open round and withhold the handoff. Reserve an immediate redacted alert for urgent risks such as leaks or destruction. Raise it as attention on the round, not a verdict, and continue the review.
+3. **Fix ticket.** An incomplete report never creates a fix. A complete report may have findings. Separate those needing correction in this delivery from follow-ups. If none need correction, skip the ticket. Otherwise search by a stable key derived from the review UID. Reuse or create one linked sibling fix for all findings needing correction and list follow-ups separately. Verify the parent, linked round, revision, existing implementor and route.
 
 ```sh
 kata create "$FIX_KEY" --project "$PROJECT" --parent "$DELIVERY" --related "$ROUND" \
@@ -37,7 +37,7 @@ kata create "$FIX_KEY" --project "$PROJECT" --parent "$DELIVERY" --related "$ROU
   --idempotency-key "$FIX_KEY" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
-4. **Publish once.** Record full revision, verdict, tiers, blocking criteria, follow-ups, evidence, missing checks and optional qualified fix ref. Reread and verify the report, then use the new issue revision for closure. Only where independent child closure is adopted, close the completed review with real evidence and any required confirmation. On any unmet gate or incomplete or unauthorized closure, preserve evidence and set stuck attention for the authorized closer.
+4. **Publish once.** Record full revision, verdict, tiers, review scope, findings, follow-ups, evidence, missing checks and optional qualified fix ref. Reread and verify the report, then use the new issue revision for closure. Only where independent child closure is adopted, close the completed review with real evidence and any required confirmation. On any unmet gate or incomplete or unauthorized closure, preserve evidence and set stuck attention for the authorized closer.
 
 ```sh
 kata meta set "$ROUND" review.result "$RESULT_JSON" --json-value --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
@@ -46,8 +46,8 @@ kata close "$ROUND" --done -m "$SUMMARY" --reviewed "$REVIEWED_PATH" \
 kata show "$ROUND" --as "$BB_THREAD_ID" --teammate "" --json
 ```
 
-5. **Handoff.** Only after verifying successful done closure and the exact linked fix, the authorized runner sends just its qualified ref via `bb thread tell "$WRITER" "$FIX" --mode queue --json`. Never send on partial results or complete results without blocking findings. The work item owner does not routinely relay.
-6. **Implementor.** Verify sender, active assignment, both tickets, common delivery, exact completed verdict and unchanged full head before editing. Ignore work underway or done. Hold on uncertainty. Test all authorized fixes. Leave unresolved or disputed items open with specifics. Where permitted close only the fully resolved fix with the tested revision and checks. Report once to the work item owner and wait. If a partial fix moves the head, the old handoff authorizes no further edits. The work item owner preserves its evidence and reconciles remaining disputed blockers against the tested revision, with fresh review or authorization where still required. Never replay an old handoff onto a different head.
+5. **Handoff.** Only after verifying successful done closure and the exact linked fix, the authorized runner sends just its qualified ref via `bb thread tell "$WRITER" "$FIX" --mode queue --json`. Withhold the handoff on partial results or when no fix exists. The work item owner does not routinely relay.
+6. **Implementor.** Verify sender, active assignment, both tickets, common delivery, exact completed verdict and unchanged full head before editing. Ignore work underway or done. Hold on uncertainty. Test all authorized fixes. Leave unresolved or disputed items open with specifics. Where permitted close only the fully resolved fix with the tested revision and checks. Report once to the work item owner and wait. If a partial fix moves the head, the old handoff authorizes no further edits. The work item owner preserves its evidence and reconciles remaining disputed findings against the tested revision, with fresh review or authorization where still required. Never replay an old handoff onto a different head.
 
 ## One progress check per round
 
@@ -64,7 +64,7 @@ bb thread tell "$BB_THREAD_ID" "Check $ROUND at $HEAD" --send-at "$ISO_TIME" --m
 bb thread queue list "$BB_THREAD_ID" --json
 ```
 
-- Reread the issue on return. Inspect `results[].reason` for live waits. Attention requires inspecting the blocker. Closure, even before the wait began, requires verifying `issue.closed_reason` is `done`, the verdict, revision and evidence. Stop waiting on a closed review. Follow any open fix via the writer's report and one deadline check for silence. Ignore obsolete timers.
+- Reread the issue on return. Inspect `results[].reason` for live waits. On attention, inspect the current alert or blocker. Clear only an acknowledged, unchanged alert when authorized, with a fresh revision guard. If attention remains set, schedule one bounded check instead of waiting on the same flag. Closure, even before the wait began, requires verifying `issue.closed_reason` is `done`, the verdict, revision and evidence. Stop waiting on a closed review. Follow any open fix via the writer's report and one deadline check for silence. Ignore obsolete timers.
 - Exit 8 means timeout. Inspect pending refs, progress, current head and any interrupted handoff. Renew one check within the deadline or flag the stalled task once at expiry. For several dependencies use `--all --until closed` to join or `--any --until attention` for the first signal. Check errors and abandoned refs separately.
 - Comments and ordinary metadata cannot release an attention wait. `--until reply` watches inbox changes after its initial read. Neither inbox notifications nor a live wait can start an idle bb turn. Thread status and external PR events cannot establish a verdict.
 - Inspect both tickets, assignment, revision, queue and delivery history before any resend. Leave accepted or queued sends alone. Only the authorized work item owner may resend the same ref once after confirmed non-delivery if the runner cannot finish. On uncertainty or expiry hold edits and report once. Never add a writer on timeout.

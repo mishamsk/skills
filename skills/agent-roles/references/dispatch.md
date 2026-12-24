@@ -16,7 +16,7 @@ Set one result route (e.g. `bb thread tell`) and one bounded check for silence a
 
 The frozen review ticket is the runner’s result. The work item owner sets one check at a time.
 
-For blockers, the runner sends the verified linked fix ref directly to the existing implementor only after confirming review closure as done. If non-delivery is confirmed and the runner cannot finish, only the authorized work item owner may resend it once.
+For findings that need a fix in this delivery, the runner sends the verified linked fix ref directly to the existing implementor only after confirming review closure as done. If non-delivery is confirmed and the runner cannot finish, only the authorized work item owner may resend it once.
 
 On timeout or silence, inspect the bb child’s status for interruptions, pending questions or approvals, and failures. Reconcile assignments, revision, evidence, delivery history, queues and retries, including after restart. Hold unverifiable handoffs. If blocked or overdue, hold affected work and report once to the authorized decision maker. Replacement requires authorization and confirmed failure or refusal.
 
