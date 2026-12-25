@@ -34,3 +34,4 @@ Never broaden a narrow review or tooling recheck. When authorized, explicitly as
 - Mark the round partial if no review completed, required coverage is missing, scope is unsupported, a check failed or any result is uncertain, incomplete or stale. Leave it open with evidence and stuck attention. Stop without a fix or handoff.
 - Link one sibling fix for all current corrections, if any. Close the completed report as done with evidence, even with findings. If unauthorized, flag stuck for an authorized closer.
 - Only after verifying done closure, send just the qualified fix reference to the assigned implementor if a fix exists and you're authorized. Then stop.
+- Before any stop, clean up your review children per [Dispatch](../agent-roles/references/dispatch.md#cleanup).
