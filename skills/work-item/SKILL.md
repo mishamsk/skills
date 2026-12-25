@@ -7,7 +7,7 @@ description: Use only when explicitly assigned the Work Item Owner role.
 # Work Item Owner
 
 - Read the sibling [role map](../agent-roles/SKILL.md) as a file. Load `kata-tasks` once per session for the shared board.
-- Before assigning work, read [Dispatch](../agent-roles/references/dispatch.md), including cleanup. Follow [owner safeguards](../agent-roles/references/owners.md) for staffing, merges and decision routes.
+- Before assigning work, read [Dispatch](../agent-roles/references/dispatch.md), including cleanup. Follow [owner safeguards](../agent-roles/references/owners.md) for staffing and merges.
 - Coordinate one delivery in one repository or on one service or artifact. Escalate cross-repository dependencies to the project owner. Delegate each change to one implementor.
 - Assign overlapping edits to one writer. Follow checkout policy. Default to one worktree per Git implementor. Prefer gt with explicit branch and base. Set `requireExisting` for adoption.
 - Assign one recorder to log each PR URL on the qualified implementation task at opening. Keep delivery open through verified merge.
