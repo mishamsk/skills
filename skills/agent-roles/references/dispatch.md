@@ -8,12 +8,24 @@ If a required sibling file is missing, pause affected work and report the gap.
 
 Check authority, thread capacity and remaining depth. Preserve parentage. Consult `model-guidance` for model and reasoning settings within the assignment.
 
-Brief each child on type, role, rules, scope, qualified task ref where applicable, authorized contacts, independent actions, sign-offs, exclusions, acceptance criteria, checks, evidence location, deadline and stop conditions. Specify a private location where required. Share only necessary nonsecret information.
+Brief each child on the original question, type, role, rules, scope, qualified task ref where applicable, authorized contacts, independent actions, sign-offs, exclusions, acceptance criteria, a coverage check against that question, checks, evidence location, deadline and stop conditions. Carry the original question and coverage check through every brief level. Specify a private location where required. Share only necessary nonsecret information.
 
-Follow checkout policy. Spawn bb children where their files live with `--parent-notifications off`. This suppresses even failure notifications. Record the thread ID. Verify project, checkout, branch, exact revision, assignee, access and route as applicable before work begins.
+Follow checkout policy. Spawn bb children where their files live with `--parent-notifications off`. This suppresses even failure notifications. On another machine pass an explicit environment, either an existing environment ID or `--machine` with a new one. `--machine` cannot be combined with an existing environment ID. Record the thread ID. Verify project, checkout, branch, exact revision, assignee, access and route as applicable before work begins.
+
+Set the role pointer, because the compaction hook re-injects the role only from it. On the same host, after spawn write the absolute path of the selected installed role `SKILL.md` (under `~/.claude/skills` or `~/.agents/skills`) as the first line of `<dataDir>/thread-storage/<child thread ID>/role-skill-path`, with `dataDir` from `bb status`. On another host, the brief tells the child to write `$BB_THREAD_STORAGE/role-skill-path` as its first action. Launch nested `claude` or `codex` runs inside a bb thread with `env -u BB_THREAD_STORAGE` so they do not inherit the role.
 
 ## Supervision and recovery
 
-Set one result route (e.g. `bb thread tell`) and one bounded check for silence at a time, scheduled or live. Kata cannot wake idle bb agents.
+Use the child's report on one result route (e.g. `bb thread tell`) as the wake, plus one renewable deadline check at a time, scheduled or live. Size deadlines to the work, not to your own turn. `bb thread wait --status idle` is no completion signal: it fires early while a Claude Code agent waits on background children. Kata cannot wake idle bb agents.
 
 On timeout or silence, inspect the bb child’s status for interruptions, pending questions or approvals, and failures. Reconcile assignments, revision, evidence, delivery history, queues and retries, including after restart. Hold unverifiable handoffs. If blocked or overdue, hold affected work and report once to the authorized decision maker. Replacement requires authorization and confirmed failure or refusal.
+
+## Cleanup
+
+Each coordinator reconciles its own completed or abandoned children and arranges their archival.
+
+- Identify who owns each worktree and branch, including shared checkouts. Archiving the last thread in an environment may retire its worktree, so leave a shared checkout to its owner.
+- Before authorized archive, inspect `bb environment show <id>`, pending replies and decisions, follow-up, unmerged work, open PRs and unique or uncommitted changes. Preserve them unless explicitly abandoned.
+- An idle worker that reported and awaits its coordinator is not abandoned. Treat work as abandoned only when its coordinator or the human confirms it.
+- Give each stale worktree and branch an explicit authorized disposition. Keep it with a recorded reason, or arrange deletion of a confirmed abandoned target under the existing approval and delegation rules.
+- Record retained items and why on your task.

@@ -10,6 +10,6 @@ Require explicit human approval of exact action, target and full SHA. Recheck br
 
 Keep queued merges open. Verify the resulting commit and publication before closing with evidence, even if someone else merges. Alert dependents to failures.
 
-## Cleanup
+## Decision route
 
-Before authorized archive, inspect `bb environment show <id>`, pending decisions and follow-up. Preserve unique and uncommitted work unless explicitly abandoned. Archiving the last thread may retire its worktree. Deletion requires authorization.
+At startup, check with the `kata-task-view` skill whether decision-card replies reach your project before choosing cards or chat. Do not inherit a chat-only rule from an earlier restriction. Then route per [Decisions](../../kata-tasks/references/decisions.md).
