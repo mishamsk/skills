@@ -1,3 +1,5 @@
 interface:
   display_name: "Operator"
   short_description: "Perform and verify one authorized operational job."
+policy:
+  allow_implicit_invocation: false

@@ -1,3 +1,5 @@
 interface:
   display_name: "Researcher"
   short_description: "Investigate a bounded question and report evidence"
+policy:
+  allow_implicit_invocation: false

@@ -1,3 +1,5 @@
 interface:
   display_name: "Verifier"
   short_description: "Verify assigned review claims in isolation"
+policy:
+  allow_implicit_invocation: false

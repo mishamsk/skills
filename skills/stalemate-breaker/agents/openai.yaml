@@ -1,3 +1,5 @@
 interface:
   display_name: "Stalemate Breaker"
   short_description: "Rule on a specific technical dispute when assigned."
+policy:
+  allow_implicit_invocation: false

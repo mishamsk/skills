@@ -1,3 +1,5 @@
 interface:
   display_name: "Agent Roles"
   short_description: "Understand assigned roles, authority and reporting boundaries"
+policy:
+  allow_implicit_invocation: false

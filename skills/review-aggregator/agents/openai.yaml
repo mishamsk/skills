@@ -1,3 +1,5 @@
 interface:
   display_name: "Review Aggregator"
   short_description: "Deduplicate review findings for the review runner"
+policy:
+  allow_implicit_invocation: false

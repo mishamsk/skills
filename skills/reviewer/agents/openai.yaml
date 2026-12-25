@@ -1,3 +1,5 @@
 interface:
   display_name: "Reviewer"
   short_description: "Independently review frozen input for the review runner"
+policy:
+  allow_implicit_invocation: false

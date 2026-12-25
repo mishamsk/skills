@@ -1,3 +1,5 @@
 interface:
   display_name: "Work Item Owner"
   short_description: "Coordinate one delivery through review and acceptance"
+policy:
+  allow_implicit_invocation: false

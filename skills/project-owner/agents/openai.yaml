@@ -1,3 +1,5 @@
 interface:
   display_name: "Project Owner"
   short_description: "Coordinate priorities, dependencies and delivery for one project"
+policy:
+  allow_implicit_invocation: false

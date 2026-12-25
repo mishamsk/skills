@@ -1,3 +1,5 @@
 interface:
   display_name: "Review Runner"
   short_description: "Coordinate one frozen review round and report its result"
+policy:
+  allow_implicit_invocation: false
