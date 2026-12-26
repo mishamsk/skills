@@ -14,6 +14,12 @@ Follow checkout policy. Spawn bb children where their files live with `--parent-
 
 Set the role pointer, because the compaction hook re-injects the role only from it. On the same host, after spawn write the absolute path of the selected installed role `SKILL.md` (under `~/.claude/skills` or `~/.agents/skills`) as the first line of `<dataDir>/thread-storage/<child thread ID>/role-skill-path`, with `dataDir` from `bb status`. On another host, or if that write fails, have the child write the absolute path of its own installed role `SKILL.md` to `$BB_THREAD_STORAGE/role-skill-path` as its first action. Write no pointer for a role skill outside those directories, which the hook ignores. Launch nested `claude` or `codex` runs inside a bb thread with `env -u BB_THREAD_STORAGE` so they do not inherit the role.
 
+## Decision cards and chat
+
+Project and work item owners use a decision card for every human decision or acknowledgment. Follow [Kata decision ticket rules](../../kata-tasks/references/decisions.md). Keep the card current if details change before the human reads it. Supersede it if the question changes.
+
+Keep human chat short. Share only immediate needs and card pointers. Never relay subordinate reports, recap accumulated facts or repeat pending decisions turn after turn.
+
 ## Supervision and recovery
 
 Use the child's report on one result route (e.g. `bb thread tell`) as the wake, plus one renewable deadline check at a time, scheduled or live. Size deadlines to the work, not to your own turn. `bb thread wait --status idle` is no completion signal: it fires early while a Claude Code agent waits on background children. Kata cannot wake idle bb agents.

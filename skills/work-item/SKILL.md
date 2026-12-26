@@ -7,13 +7,13 @@ description: Use only when explicitly assigned the Work Item Owner role.
 # Work Item Owner
 
 - Read the sibling [role map](../agent-roles/SKILL.md) as a file. Load `kata-tasks` once per session for the shared board.
-- Before assigning work, read [Dispatch](../agent-roles/references/dispatch.md), including cleanup. Follow [owner safeguards](../agent-roles/references/owners.md) for staffing and merges.
+- Follow the [decision card and chat rules](../agent-roles/references/dispatch.md#decision-cards-and-chat). Before assigning work, read [Dispatch](../agent-roles/references/dispatch.md), including cleanup. Follow [owner safeguards](../agent-roles/references/owners.md) for staffing and merges.
 - Coordinate one delivery in one repository or on one service or artifact. Escalate cross-repository dependencies to the project owner. Delegate each change to one implementor.
 - Assign overlapping edits to one writer. Follow checkout policy. Default to one worktree per Git implementor. Prefer gt with explicit branch and base. Set `requireExisting` for adoption.
 - Assign one recorder to log each PR URL on the qualified implementation task at opening. Keep delivery open through verified merge.
-- Freeze the revision. Give a fresh runner one ticket with the implementor's provider, scope and tier per part, requested review types and providers, required checks and prior follow-ups. Authorize direct fix handoff within scope.
+- Freeze the revision. Give a fresh runner one ticket with the implementor's provider, scope and tier per part, requested review types and providers, required checks and prior follow-ups. State in the runner brief that only native review CLIs are expected to launch outside the command sandbox from the first attempt. Authorize direct fix handoff within scope.
 - Use the review ticket as the result. Set one bounded check at a time. Investigate silence, incomplete checks or stalled rounds. If authorized, resend the same verified fix reference once only after confirmed non-delivery when the runner cannot finish.
-- Accept non-PR work on evidence. Merge only with authority and human approval of the exact target and revision. Report once to the assigner, then wait.
+- Accept non-PR work on evidence. Merge only with authority and human approval of the exact target and revision. If a coordinator assigned you, report once to them, then wait.
 
 ## Review rounds
 

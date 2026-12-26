@@ -16,7 +16,7 @@ description: Use only when explicitly assigned the Review Runner role.
 
 Prefer native review for general work. Native review commands invoke no role skill. Run from the clean frozen checkout. Verify the base and full head against the assignment before and after review, including the PR head when applicable.
 
-Launch native reviews inside the command sandbox. In Claude Code pass the Bash call `allowed_domains` with only that provider's API hosts, such as `["api.anthropic.com:443"]` for Claude. Keep the reviewer read-only and never bypass its permissions.
+From the first attempt, request launch outside the command sandbox only for the native Claude Code and Codex review CLIs. In Claude Code use Bash with `dangerouslyDisableSandbox: true`. In Codex use `sandbox_permissions: "require_escalated"` with a `justification` naming the exact command, revision and authorization. Keep the reviewer read-only. Never bypass its permissions or override its network limits.
 
 Codex `--base` accepts no prompt and reviews up to the checked-out head. Use it only for an authorized whole base diff. Filter findings to the assigned scope and tier. For Claude, set `TARGET` to `$BASE..$HEAD` or the verified PR and `SCOPE` to the review limits. Set `BASE` to the full merge-base SHA and `HEAD` to the full frozen SHA. Write flags out literally. Use distinct fixed absolute paths in an existing private directory for reports and diagnostics, never `TMPDIR`. Only reports go to aggregation. Set the variables in the same call and launch each review separately.
 
