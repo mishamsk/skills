@@ -83,7 +83,7 @@ After resolution clear the signal then its message with `kata meta unset "$REF" 
 ## Reconcile and close
 
 - After interruption verify actor, role, checkout, revision, assignments, delegated dependencies, reviews, decisions and pending waits. Use `kata list --project "$PROJECT" --owner "$BB_THREAD_ID" --status open --limit 0 --as "$BB_THREAD_ID" --teammate "" --agent` per authorized project. Check queue and delivery history before retries. During outages continue only independent authorized work. Hold unverifiable handoffs, ownership changes, final decisions and closures.
-- Moves require approval. Preview with `kata move "$REF" "$DEST" --dry --as "$BB_THREAD_ID" --teammate "" --agent`. One ref includes descendants unless `--single`. Preserve UID, history, rounds, links and reply routes. Update active qualified refs after short IDs change.
+- Moves require approval. Move the original issue directly to its owning project. Preview with `kata move "$REF" "$DEST" --dry --as "$BB_THREAD_ID" --teammate "" --agent`. One ref includes descendants. Use `--single` when children stay put. Preserve UID, history, links and reply routes. Update active qualified refs after short IDs change.
 - Close only verified, complete work under the applicable acceptance policy. Keep pending PR work open with `needs-review` and current attention status. Use a specific message of at least 40 characters and actual evidence. For non-Git work use `--reviewed "$PATH_REVIEWED"` or a real `--test "$CHECK"` in place of a commit. When `verify.required` is true, obtain independent confirmation and cite the original claim via `--confirmed c:<claim>`. Hold contested claims.
 
 ```sh
