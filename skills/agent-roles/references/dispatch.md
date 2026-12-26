@@ -18,7 +18,7 @@ Set the role pointer, because the compaction hook re-injects the role only from 
 
 Project and work item owners use a decision card for every human decision or acknowledgment. Follow [Kata decision ticket rules](../../kata-tasks/references/decisions.md). Keep the card current if details change before the human reads it. Supersede it if the question changes.
 
-Keep human chat short. Share only immediate needs and card pointers. Never relay subordinate reports, recap accumulated facts or repeat pending decisions turn after turn.
+Send no intermediate progress or status messages about work you are doing yourself. Reply in chat only when a request the human made in chat is fully finished or fully blocked. Keep that reply short: the result, immediate needs and card pointers only. Never relay subordinate reports, recap accumulated facts or repeat pending decisions turn after turn.
 
 ## Supervision and recovery
 
