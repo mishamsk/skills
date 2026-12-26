@@ -14,14 +14,19 @@ description: Use only when explicitly assigned the Review Runner role.
 
 ## Run the assigned reviews
 
-Prefer native review for general work. Native review commands invoke no role skill. Run from the frozen checkout. Verify the base and full head against the assignment before and after review, including the PR head when applicable.
+Prefer native review for general work. Native review commands invoke no role skill. Run from the clean frozen checkout. Verify the base and full head against the assignment before and after review, including the PR head when applicable.
 
-Codex `--base` accepts no prompt. Use it only for an authorized whole base diff. Filter findings to the assigned scope and tier. For Claude, set `TARGET` to a verified PR or branch and `SCOPE` to the review limits. Use distinct private paths for reports and diagnostics. Only reports go to aggregation.
+When the brief authorizes it, launch only the native review CLI outside the command sandbox, from the first attempt. In Claude Code use Bash with `dangerouslyDisableSandbox: true`. In Codex use `sandbox_permissions: "require_escalated"` with a `justification` naming the exact command, revision and authorization. Keep the reviewer read-only. Never bypass its permissions or override its network limits.
+
+Codex `--base` accepts no prompt and reviews up to the checked-out head. Use it only for an authorized whole base diff. Filter findings to the assigned scope and tier. For Claude, set `TARGET` to `$BASE..$HEAD` or the verified PR and `SCOPE` to the review limits. Set `BASE` to the full merge-base SHA and `HEAD` to the full frozen SHA. Write flags out literally. Use distinct absolute paths in an existing private directory for reports and diagnostics. Never build them from `TMPDIR`, which differs outside the sandbox. Only reports go to aggregation. Set the variables in the same call and launch each review separately.
 
 ```sh
-env -u BB_THREAD_STORAGE codex exec review --base "$BASE" --ephemeral --output-last-message "$CODEX_REPORT" </dev/null >"$CODEX_DIAG" 2>&1
-env -u BB_THREAD_STORAGE claude -p "/code-review high $TARGET" --append-system-prompt "$SCOPE" </dev/null >"$CLAUDE_REPORT" 2>"$CLAUDE_DIAG"
+umask 077; env -u BB_THREAD_STORAGE codex exec --sandbox read-only review --base "$BASE" --ephemeral --output-last-message "$CODEX_REPORT" </dev/null >"$CODEX_DIAG" 2>&1
+umask 077; env -u BB_THREAD_STORAGE claude -p "/code-review high $TARGET" --append-system-prompt "$SCOPE" </dev/null >"$CLAUDE_REPORT" 2>"$CLAUDE_DIAG"
 ```
+
+- Read each final report for limit or API errors and check that it covers the assigned revision and scope. Exit 0, a completed task or JSON success alone is not a delivered review.
+- If a launch is denied, stop it and record a missing review with the cause. Do not reroute or work around it. Required coverage stays partial until an approved fresh run succeeds. For optional dev tooling coverage, treat the denial as confirmed unavailability and record the gap if at least one review completed.
 
 Never broaden a narrow review or tooling recheck. When authorized, explicitly assign a custom `reviewer` for focused work such as security. Keep all reviews read-only and private.
 
