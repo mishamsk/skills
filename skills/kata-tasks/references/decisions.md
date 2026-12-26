@@ -43,7 +43,7 @@ kata close "$DECISION" --done -m "$OUTCOME" --reviewed "$REVIEWED_PATH" \
   --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
 ```
 
-A different question gets a new decision ticket linked with `--related "$DECISION"`.
+A different question gets a new decision ticket linked with `--related "$DECISION"`. When a question changes before it is answered, the creator opens a new decision ticket linked with `--related` and closes the old one with an outcome naming the new ref ("superseded by <project#ref>").
 
 ## After a restart
 
