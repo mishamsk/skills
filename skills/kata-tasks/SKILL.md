@@ -26,7 +26,7 @@ kata whoami --project "$PROJECT" --agent
 kata status "$REF" --project "$PROJECT" --agent
 ```
 
-Examples are individual bb templates. Use verified values, qualified refs and the same project selector throughout. Apply this gate to every write, including in references. Use `--agent` routinely and parse `--json` locally. Return only necessary fields. Check installed `--help` for support. If unbound, report the need for binding or an explicit project. Never initialize, delete or purge without an explicit request and exact target.
+Examples are individual bb templates. Use verified values, qualified refs and the same project selector throughout. Add any flags chosen in step 3 to every example, including those in references. Apply this gate to every write, including in references. Use `--agent` routinely and parse `--json` locally. Return only necessary fields. Check installed `--help` for support. If unbound, report the need for binding or an explicit project. Never initialize, delete or purge without an explicit request and exact target.
 
 ## Find and refine
 
