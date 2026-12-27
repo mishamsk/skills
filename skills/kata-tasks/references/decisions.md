@@ -10,13 +10,13 @@ Apply the [identity and write checks](../SKILL.md#before-every-write) to every m
 ```sh
 kata create "$QUESTION" --project "$PROJECT" --parent "$DELIVERY" --label decision \
   --owner "$BB_THREAD_ID" --meta "bb.thread=$BB_THREAD_ID" \
-  --body "$BODY" --idempotency-key "$DECISION_KEY" --as "$BB_THREAD_ID" --teammate "" --json
+  --body "$BODY" --idempotency-key "$DECISION_KEY" --json
 ```
 
 - Follow the receiving interface's schema. For interfaces expecting JSON strings in `decision.options` and `decision.links`, store serialized JSON as strings, plus `decision.recommendation`. Verify the complete ticket and route, then set `work.attention_msg` before `work.attention=needs-human`. Guard each write with a fresh revision.
 
 ```sh
-kata meta set "$DECISION" "$KEY" "$VALUE" --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
+kata meta set "$DECISION" "$KEY" "$VALUE" --if-match "$REV" --agent
 ```
 
 ## Record the answer
@@ -26,10 +26,10 @@ Tasks saves the reply and its annotations as a comment, stores the comment's `ui
 For a direct chat reply, only when authorized and `decision.answer_id` is unset, the creator records the exact human words as a comment marked with their source. Verify the saved comment. Store its `uid`, then clear `work.attention` and `work.attention_msg`. Before each write confirm the request still matches and refresh the revision. Hold on conflict.
 
 ```sh
-kata comment "$DECISION" --body "$SOURCE_AND_REPLY" --idempotency-key "answer-$DECISION_UID" --as "$BB_THREAD_ID" --teammate "" --json
-kata meta set "$DECISION" decision.answer_id "$COMMENT_UID" --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
-kata meta unset "$DECISION" work.attention --if-match "$NEXT_REV" --as "$BB_THREAD_ID" --teammate "" --agent
-kata meta unset "$DECISION" work.attention_msg --if-match "$LAST_REV" --as "$BB_THREAD_ID" --teammate "" --agent
+kata comment "$DECISION" --body "$SOURCE_AND_REPLY" --idempotency-key "answer-$DECISION_UID" --json
+kata meta set "$DECISION" decision.answer_id "$COMMENT_UID" --if-match "$REV" --agent
+kata meta unset "$DECISION" work.attention --if-match "$NEXT_REV" --agent
+kata meta unset "$DECISION" work.attention_msg --if-match "$LAST_REV" --agent
 ```
 
 ## Handle and close
@@ -40,7 +40,7 @@ kata meta unset "$DECISION" work.attention_msg --if-match "$LAST_REV" --as "$BB_
 
 ```sh
 kata close "$DECISION" --done -m "$OUTCOME" --reviewed "$REVIEWED_PATH" \
-  --if-match "$REV" --as "$BB_THREAD_ID" --teammate "" --agent
+  --if-match "$REV" --agent
 ```
 
 A different question gets a new decision ticket linked with `--related "$DECISION"`. When a question changes before it is answered, the creator opens a new decision ticket linked with `--related` and closes the old one with an outcome naming the new ref ("superseded by <project#ref>").
