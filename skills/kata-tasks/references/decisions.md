@@ -13,10 +13,37 @@ kata create "$QUESTION" --project "$PROJECT" --parent "$DELIVERY" --label decisi
   --body "$BODY" --idempotency-key "$DECISION_KEY" --json
 ```
 
-- Follow the receiving interface's schema. For interfaces expecting JSON strings in `decision.options` and `decision.links`, store serialized JSON as strings, plus `decision.recommendation`. Verify the complete ticket and route, then set `work.attention_msg` before `work.attention=needs-human`. Guard each write with a fresh revision.
+- Set the card fields. Each value is a plain string holding serialized JSON where noted, so omit `--json-value`.
+  - `decision.options`: JSON list, at most 26, of `{"key":"A","label":"..."}`. Keys are non-empty, up to 40 characters. Labels are up to 500. A list of plain strings is unreadable and shows no buttons.
+  - `decision.recommendation`: one option key, not JSON. Other text shows as free text and marks no option.
+  - `decision.links`: JSON list, at most 50, of `{"label":"...","kind":"..."}` plus the fields for its kind. Any other kind or a missing field shows only the label. Link PRs, docs and other evidence.
+    - `url`: `href`, http or https.
+    - `thread`: `threadId`, as `thr_...`.
+    - `thread-storage`: `threadId` and a relative `path` with no leading `/` or `..`.
+    - `file`: an absolute `path`. Opens only on the configured host, otherwise shows as text.
+- Guard each write with a fresh revision. `$REV` is the revision reread just before that command, never one value reused. Add the flags chosen in the identity check.
 
 ```sh
-kata meta set "$DECISION" "$KEY" "$VALUE" --if-match "$REV" --agent
+kata meta set "$DECISION" decision.options \
+  '[{"key":"A","label":"Merge now"},{"key":"B","label":"Hold for load tests"}]' --if-match "$REV" --agent
+kata meta set "$DECISION" decision.recommendation A --if-match "$REV" --agent
+kata meta set "$DECISION" decision.links \
+  '[{"label":"PR 42","kind":"url","href":"https://github.com/example/app/pull/42"},{"label":"Test report","kind":"thread-storage","threadId":"thr_abc123","path":"reports/tests.md"},{"label":"Design doc","kind":"file","path":"/srv/app/docs/design.md"}]' \
+  --if-match "$REV" --agent
+```
+
+- Verify the complete ticket and route. The asker checks that the stored JSON parses and the recommendation is an option key (this prints `true`), and that the Tasks card shows its buttons and links with no "Could not read" warning.
+
+```sh
+kata meta get "$DECISION" --json | jq -e '.metadata | ."decision.recommendation" as $r
+  | (."decision.links" | fromjson | type == "array") and (."decision.options" | fromjson | any(.key == $r))'
+```
+
+- Then set `work.attention_msg` before `work.attention=needs-human`.
+
+```sh
+kata meta set "$DECISION" work.attention_msg "$REQUEST" --if-match "$REV" --agent
+kata meta set "$DECISION" work.attention needs-human --if-match "$REV" --agent
 ```
 
 ## Record the answer
